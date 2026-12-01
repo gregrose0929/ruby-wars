@@ -49,9 +49,22 @@ public final class Gunfire {
 	private Gunfire() {
 	}
 
+	/**
+	 * Can this player fire anything right now (a gun, a launcher, a vehicle's or aircraft's weapons)? Not while watching
+	 * (knocked out in a party game and waiting to come back, or spectating), dead, or eliminated from the season.
+	 */
+	public static boolean canShoot(ServerPlayer player) {
+		return !player.isSpectator() && player.isAlive() && !player.isDeadOrDying()
+				&& !(Rules.isEliminated(player.getUUID()) && dev.rubymod.game.Hub.inRubyWarsWorld(player));
+	}
+
+	/** Hand weapons (guns, launchers): as {@link #canShoot}, and only in games that allow them. */
+	public static boolean canShootHeld(ServerPlayer player) {
+		return canShoot(player) && dev.rubymod.game.party.PartyGames.allowsGuns(player);
+	}
+
 	public static void tryFire(ServerLevel level, ServerPlayer player, ItemStack stack, GunItem gun) {
-		if (player.isSpectator() || Rules.isEliminated(player.getUUID()) && dev.rubymod.game.Hub.inRubyWarsWorld(player)
-				|| player instanceof net.minecraft.server.level.ServerPlayer sp && !dev.rubymod.game.party.PartyGames.allowsGuns(sp)) {
+		if (!canShootHeld(player)) {
 			return;
 		}
 		long now = level.getGameTime();

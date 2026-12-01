@@ -2138,6 +2138,23 @@ public final class AutoTest {
 				me.hurtServer((net.minecraft.server.level.ServerLevel) me.level(), buddy.damageSources().playerAttack(buddy), 1000);
 			}));
 			then(20, mc -> onServer(mc, server -> log("tanksffa: after a knockout: {}", pg("tanks").debugState())));
+			// Knocked out (watching until I'm back): the Lancer and a rocket launcher mustn't fire.
+			then(0, mc -> onServer(mc, server -> {
+				var me = me(server);
+				me.getInventory().setItem(me.getInventory().getSelectedSlot(), new net.minecraft.world.item.ItemStack(dev.rubymod.registry.ModItems.LANCER));
+				me.getInventory().add(new net.minecraft.world.item.ItemStack(dev.rubymod.registry.ModItems.AT_MISSILE, 4));
+				log("tanksffa: knocked out: spectator {} canShoot {}", me.isSpectator(), dev.rubymod.gun.Gunfire.canShoot(me));
+			}));
+			then(4, mc -> {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.LauncherFire(-1));
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.Fire());
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.VehicleFire());
+			});
+			then(4, mc -> onServer(mc, server -> {
+				var me = me(server);
+				int rockets = me.level().getEntitiesOfClass(dev.rubymod.entity.RocketEntity.class, me.getBoundingBox().inflate(40)).size();
+				log("tanksffa: knocked out and tried to fire: {} missiles", rockets);
+			}));
 			then(20, mc -> shot(mc, "tanksffa-scored"));
 			then(5, mc -> mc.gui.setScreen(new ModeScreen()));
 			then(5, mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.MorePayloads.ModeSelect("")));

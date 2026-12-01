@@ -368,11 +368,14 @@ public final class GameEvents {
 			ItemStack held = player.getMainHandItem();
 			if (held.getItem() instanceof GunItem gun) {
 				Gunfire.tryFire((ServerLevel) player.level(), player, held, gun);
-			} else if (held.getItem() instanceof RocketLauncherItem) {
+			} else if (held.getItem() instanceof RocketLauncherItem && Gunfire.canShootHeld(player)) {
 				RocketLauncherItem.fire(player, held);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.VehicleFire.TYPE, (payload, context) -> {
+			if (!Gunfire.canShoot(context.player())) {
+				return;
+			}
 			if (context.player().getVehicle() instanceof VehicleEntity vehicle) {
 				vehicle.fireCannon(context.player());
 			} else if (context.player().getVehicle() instanceof dev.rubymod.entity.HeavyAAGunEntity gun) {
@@ -380,7 +383,7 @@ public final class GameEvents {
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.AircraftFire.TYPE, (payload, context) -> {
-			if (context.player().getVehicle() instanceof AircraftEntity aircraft) {
+			if (Gunfire.canShoot(context.player()) && context.player().getVehicle() instanceof AircraftEntity aircraft) {
 				var target = payload.targetId() >= 0 ? context.player().level().getEntity(payload.targetId()) : null;
 				var point = payload.hasPoint() ? new net.minecraft.world.phys.Vec3(payload.x(), payload.y(), payload.z()) : null;
 				aircraft.fire(context.player(), target, point);
@@ -401,13 +404,13 @@ public final class GameEvents {
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.LauncherFire.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			ItemStack held = player.getMainHandItem();
-			if (held.getItem() instanceof dev.rubymod.item.LockOnLauncherItem launcher && player.getVehicle() == null) {
+			if (held.getItem() instanceof dev.rubymod.item.LockOnLauncherItem launcher && player.getVehicle() == null && Gunfire.canShootHeld(player)) {
 				launcher.fire(player, held, payload.targetId() >= 0 ? player.level().getEntity(payload.targetId()) : null);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.Elevator.TYPE, (payload, context) -> Elevators.ride(context.player(), payload.up()));
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.VehicleSmoke.TYPE, (payload, context) -> {
-			if (context.player().getVehicle() instanceof VehicleEntity vehicle) {
+			if (Gunfire.canShoot(context.player()) && context.player().getVehicle() instanceof VehicleEntity vehicle) {
 				vehicle.popSmoke(context.player());
 			}
 		});
@@ -427,7 +430,7 @@ public final class GameEvents {
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.AircraftFlares.TYPE, (payload, context) -> {
-			if (context.player().getVehicle() instanceof AircraftEntity aircraft) {
+			if (Gunfire.canShoot(context.player()) && context.player().getVehicle() instanceof AircraftEntity aircraft) {
 				aircraft.flares(context.player());
 			}
 		});

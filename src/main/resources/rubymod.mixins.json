@@ -17,7 +17,9 @@
 		"PlayerNameMixin",
 		"ServerExplosionMixin",
 		"ServerPauseMixin",
-		"TextDisplayAccessor"
+		"TextDisplayAccessor",
+		"VehicleCatchUpMixin",
+		"GhostFloorLogMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
