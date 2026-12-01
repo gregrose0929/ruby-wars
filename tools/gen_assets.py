@@ -30,7 +30,7 @@ def write(path, obj):
 # ---------------------------------------------------------------- items
 SIMPLE_ITEMS = ["extended_mag", "red_dot_sight", "vertical_grip", "suppressor", "ruby", "light_ammo", "heavy_ammo", "shotgun_shell", "sniper_round", "ruby_cell", "frag_grenade", "smoke_grenade",
                 "air_strike_flare", "rocket", "mortar_shell", "cruise_missile", "rangefinder", "breaching_charge", "aa_missile", "at_missile", "c4", "blueprint",
-                "field_pack", "heavy_rucksack", "field_radio", "jetpack",
+                "field_pack", "heavy_rucksack", "jetpack",
                 "guard_contract", "at_guard_contract", "recon_drone", "paint_kit"]
 HANDHELD_ITEMS = ["builders_wand", "excavator", "ruby_sword", "ruby_pickaxe", "architect_wand", "remodeler"]
 ARMOR_ITEMS = ["ruby_helmet", "ruby_chestplate", "ruby_leggings", "ruby_boots"]
@@ -271,7 +271,6 @@ LANG = {
     "item.rubymod.field_pack": "Field Pack",
     "item.rubymod.jetpack": "Jetpack",
     "block.rubymod.holo_camo": "Holo Camouflage",
-    "item.rubymod.field_radio": "Field Radio",
     "item.rubymod.guard_contract": "Guard Contract: Rifleman",
     "item.rubymod.at_guard_contract": "Guard Contract: AT Gunner",
     "item.rubymod.recon_drone": "Recon Drone",

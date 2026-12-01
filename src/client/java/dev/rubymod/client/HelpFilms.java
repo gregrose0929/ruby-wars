@@ -2027,7 +2027,7 @@ final class HelpFilms {
 	// ----- Gear, guards, drones, paint -----
 
 	private static void gear() {
-		String sec = "Carrying and talking";
+		String sec = "Carrying";
 		for (String b : new String[] {"field_pack", "heavy_rucksack"}) {
 			film(b, sec, 1, SIDE, p -> {
 			}, () -> {
@@ -2041,15 +2041,6 @@ final class HelpFilms {
 				wait(8);
 			});
 		}
-		film("field_radio", sec, 1, CLOSE, p -> {
-		}, () -> {
-			holding("field_radio");
-			wait(10);
-			use();
-			wait(14);
-			use();
-			wait(14);
-		});
 		sec = "Getting around";
 		film("jetpack", sec, 1, FOLLOW, p -> {
 		}, () -> {

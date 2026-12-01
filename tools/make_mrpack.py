@@ -26,8 +26,7 @@ def gradle_property(name):
 
 # Extra mods the pack pulls from Modrinth: (project slug, client, server).
 # Sodium/Lithium/FerriteCore/Entity Culling: frame rate and memory. Mouse Tweaks: inventory
-# scrolling and drag-moving. AppleSkin: food numbers. Simple Voice Chat: proximity voice and the
-# Field Radio (the server needs it too, with UDP port 24454 open).
+# scrolling and drag-moving. AppleSkin: food numbers.
 EXTRA_MODS = [
     ("sodium", "required", "unsupported"),
     ("lithium", "required", "required"),
@@ -35,7 +34,6 @@ EXTRA_MODS = [
     ("entityculling", "required", "unsupported"),
     ("mouse-tweaks", "required", "unsupported"),
     ("appleskin", "required", "optional"),
-    ("simple-voice-chat", "required", "required"),
     # Dynamic lights: flares, muzzle flashes, rockets, burning wrecks light up what's round them as they move.
     ("lambdynamiclights", "required", "unsupported"),
 ]

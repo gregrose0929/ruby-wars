@@ -90,7 +90,6 @@ public class ModItems {
 			.component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
 					net.minecraft.world.item.equipment.Equippable.builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
 							.setEquipSound(net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON).build()));
-	public static final Item FIELD_RADIO = register("field_radio", dev.rubymod.item.FieldRadioItem::new, new Item.Properties().stacksTo(1));
 	/** Worn in the chest slot: hold Space in the air to fly. */
 	public static final Item JETPACK = register("jetpack", dev.rubymod.item.JetpackItem::new, new Item.Properties().stacksTo(1)
 			.component(net.minecraft.core.component.DataComponents.EQUIPPABLE,

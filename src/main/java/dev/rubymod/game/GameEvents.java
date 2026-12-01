@@ -183,6 +183,7 @@ public final class GameEvents {
 				SpawnShield.tick(player);
 			}
 			LagCompensation.record(server);
+			MemoryReport.tick(server);
 			WhatsNew.tick(server);
 			dev.rubymod.industry.AwayTime.tick(server);
 			WorldEvents.tick(server);

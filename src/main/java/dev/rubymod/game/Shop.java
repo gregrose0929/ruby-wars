@@ -232,10 +232,9 @@ public final class Shop {
 			item(ModBlocks.ALARM_BLOCK, 1, 1);
 
 			cat("Gear");
-			section("Carrying and talking");
+			section("Carrying");
 			item(ModItems.FIELD_PACK, 1, 8);
 			item(ModItems.HEAVY_RUCKSACK, 1, 20);
-			item(ModItems.FIELD_RADIO, 1, 4);
 			section("Getting around");
 			item(ModItems.JETPACK, 1, 30);
 			item(ModItems.GRAPPLING_HOOK, 1, 15);

@@ -96,9 +96,8 @@ security_camera 106 security_camera.mp4 Watching and alarms
 laser_tripwire 106 laser_tripwire.mp4 Watching and alarms
 seismic_sensor 36 seismic_sensor.mp4 Watching and alarms
 alarm_block 94 alarm_block.mp4 Watching and alarms
-field_pack 46 field_pack.mp4 Carrying and talking
-heavy_rucksack 46 heavy_rucksack.mp4 Carrying and talking
-field_radio 40 field_radio.mp4 Carrying and talking
+field_pack 46 field_pack.mp4 Carrying
+heavy_rucksack 46 heavy_rucksack.mp4 Carrying
 jetpack 90 jetpack.mp4 Getting around
 grappling_hook 54 grappling_hook.mp4 Getting around
 night_goggles 72 night_goggles.mp4 Getting around

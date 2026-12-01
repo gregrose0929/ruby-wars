@@ -16,9 +16,6 @@
 		],
 		"client": [
 			"dev.rubymod.client.RubyModClient"
-		],
-		"voicechat": [
-			"dev.rubymod.voice.RadioPlugin"
 		]
 	},
 	"depends": {
@@ -33,8 +30,5 @@
 			"config": "rubymod.client.mixins.json",
 			"environment": "client"
 		}
-	],
-	"suggests": {
-		"voicechat": "*"
-	}
+	]
 }

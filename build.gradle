@@ -33,10 +33,6 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Simple Voice Chat API (optional at runtime: the Field Radio uses it when the mod is installed).
-	compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.24"
-	// Run the dev client and test server with Simple Voice Chat, to exercise the Field Radio plugin.
-	localRuntime "maven.modrinth:simple-voice-chat:fabric-2.6.24+26.3"
 	localRuntime "maven.modrinth:lambdynamiclights:4.13.0+26.3"
 
 	// jcodec (pure Java H.264): the How It Works films are real video, made by tools (MakeFilms) and played in the help screen.

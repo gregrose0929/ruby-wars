@@ -210,7 +210,6 @@ public final class ArmoryGuide {
 		// ----- Gear -----
 		add("field_pack", "A backpack with 27 more slots. Right-click to open it.");
 		add("heavy_rucksack", "A big backpack with 54 more slots. Right-click to open it.");
-		add("field_radio", "Talk to anyone on the same channel, anywhere on the map. Right-click to change channel. Needs Simple Voice Chat.");
 		add("jetpack", "Wear it in your chest slot. Jump, then hold Space to fly; W A S D to steer; crouch in the air to float gently down. It keeps a little fuel back to soften your landing, and refills on the ground.");
 		add("grappling_hook", "Right-click a block up to 40 blocks away and you're pulled up to it: cliffs, walls, mountains. Crouch to let go. It never breaks: it mends itself while you're not using it.");
 		add("night_goggles", "Wear them on your head to see in the dark.");
