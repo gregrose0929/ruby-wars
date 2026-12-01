@@ -35,7 +35,7 @@ public class RubyModClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ClientSettings.load();
-		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(HomeServer::addOnce);
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(HomeServer::removeIfThere);
 		// Every Ruby Wars block says what it does when you hover it, in any inventory (the ".desc" lines in the language file).
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			String key = stack.getItem().getDescriptionId() + ".desc";
