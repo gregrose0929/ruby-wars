@@ -11,7 +11,7 @@ blueprint_watchtower 150 blueprint_watchtower.mp4 Ready-made plans
 heavy_ammo 64 arr_rifle.mp4 For guns
 sniper_round 74 longshot_sniper.mp4 For guns
 practice_dummy 92 sentry_turret.mp4 Turrets
-armory 54 armory.mp4 Your base
+armory 58 armory.mp4 Your base
 service_pistol 56 service_pistol.mp4 Guns
 combat_shotgun 58 combat_shotgun.mp4 Guns
 ruby_blaster 65 ruby_blaster.mp4 Guns
@@ -60,16 +60,16 @@ attack_jet 140 attack_jet.mp4 Aircraft
 bomber 140 bomber.mp4 Aircraft
 attack_heli 120 attack_heli.mp4 Aircraft
 airfield_pad 36 airfield_pad.mp4 Airfield
-combustion_generator 78 combustion_generator.mp4 Power
-solar_panel 56 solar_panel.mp4 Power
-battery 56 battery.mp4 Power
+combustion_generator 82 combustion_generator.mp4 Power
+solar_panel 60 solar_panel.mp4 Power
+battery 60 battery.mp4 Power
 ruby_drill 94 ruby_drill.mp4 Making rubies
-ore_refinery 54 ore_refinery.mp4 Making rubies
-trade_depot 54 trade_depot.mp4 Making rubies
-vault 54 vault.mp4 Making rubies
-ammo_factory 54 ammo_factory.mp4 Making rubies
+ore_refinery 58 ore_refinery.mp4 Making rubies
+trade_depot 58 trade_depot.mp4 Making rubies
+vault 58 vault.mp4 Making rubies
+ammo_factory 58 ammo_factory.mp4 Making rubies
 prospector_pick 76 prospector_pick.mp4 Mining and making
-assembler 54 assembler.mp4 Mining and making
+assembler 58 assembler.mp4 Mining and making
 ore_silo 48 ore_silo.mp4 Mining and making
 conveyor 74 conveyor.mp4 Moving things
 belt_loader 76 belt_loader.mp4 Moving things
@@ -83,7 +83,7 @@ architect_wand 48 architect_wand.mp4 Building tools
 remodeler 42 remodeler.mp4 Building tools
 builders_wand 64 builders_wand.mp4 Building tools
 excavator 78 excavator.mp4 Building tools
-blueprint 83 blueprint.mp4 Copying buildings
+blueprint 88 blueprint.mp4 Copying buildings
 blueprint_bunker 150 blueprint_bunker.mp4 Ready-made plans
 blueprint_gatehouse 150 blueprint_gatehouse.mp4 Ready-made plans
 blueprint_wall_section 150 blueprint_wall_section.mp4 Ready-made plans
@@ -92,7 +92,7 @@ ruby_bearing 70 ruby_bearing.mp4 Moving parts
 floodlight 36 floodlight.mp4 Lights
 keycard_door 66 keycard_door.mp4 Locked doors
 keycard_reader 78 keycard_reader.mp4 Locked doors
-security_camera 110 security_camera.mp4 Watching and alarms
+security_camera 106 security_camera.mp4 Watching and alarms
 laser_tripwire 106 laser_tripwire.mp4 Watching and alarms
 seismic_sensor 36 seismic_sensor.mp4 Watching and alarms
 alarm_block 94 alarm_block.mp4 Watching and alarms
@@ -119,9 +119,9 @@ at_missile 70 lancer.mp4 Rockets and shells
 rangefinder 116 mortar.mp4 Artillery and strikes
 mortar_shell 116 mortar.mp4 Rockets and shells
 cruise_missile 108 missile_silo.mp4 Artillery and strikes
-constructor 83 blueprint.mp4 Copying buildings
+constructor 88 blueprint.mp4 Copying buildings
 keycard 66 keycard_door.mp4 Locked doors
-monitor 110 security_camera.mp4 Watching and alarms
+monitor 106 security_camera.mp4 Watching and alarms
 ruby_chestplate 84 ruby_helmet.mp4 Ruby armor and tools
 ruby_leggings 84 ruby_helmet.mp4 Ruby armor and tools
 ruby_boots 84 ruby_helmet.mp4 Ruby armor and tools

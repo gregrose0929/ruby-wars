@@ -586,6 +586,17 @@ final class HelpFilms {
 		});
 	}
 
+	/** Right-click a block's face on the server, with what you're holding there (for when a client click doesn't get through). */
+	private static void serverClick(int x, int y, int z, Direction face) {
+		then(0, mc -> swing());
+		server(p -> {
+			BlockPos pos = at(x, y, z);
+			var hit = new BlockHitResult(Vec3.atCenterOf(pos).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5)), face, pos, false);
+			p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+			RubyMod.LOGGER.info("[autotest] serverClick {} {} {}: {}", x, y, z, p.getMainHandItem().getComponents());
+		});
+	}
+
 	/** Put what you're holding down on the floor here. */
 	private static void clickFloor(int x, int z) {
 		click(x, 0, z, Direction.UP);
@@ -969,7 +980,13 @@ final class HelpFilms {
 		holding(null);
 		wait(4);
 		face(x + 0.5, y + 0.5, z + 0.5);
-		click(x, y, z, N);
+		// Right-click it on the server, as the click would (the film camera's player isn't always where a client click reaches).
+		then(0, mc -> swing());
+		server(p -> {
+			BlockPos pos = at(x, y, z);
+			p.closeContainer();
+			p.level().getBlockState(pos).useWithoutItem(p.level(), p, new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0, -0.5), N, pos, false));
+		});
 		wait(30);
 		closeScreen();
 		wait(4);
@@ -978,7 +995,11 @@ final class HelpFilms {
 	private static void yourBase() {
 		String sec = "Your base";
 		// The Ruby Heart: put it down, and the land round it is yours (its edge shows).
-		film("ruby_heart", sec, 1, at(3.5, 3, -1.5, 0, 0.8, 2.5), p -> heart(p, false), () -> {
+		film("ruby_heart", sec, 1, at(3.5, 3, -1.5, 0, 0.8, 2.5), p -> {
+			heart(p, false);
+			// The film set is built right over spawn: let the Heart go down here (the test world only).
+			dev.rubymod.game.GameConfig.get().minDistanceFromSpawn = 0;
+		}, () -> {
 			holding("ruby_heart");
 			wait(10);
 			clickFloor(0, 3);
@@ -1858,9 +1879,9 @@ final class HelpFilms {
 			holding("blueprint");
 			wait(6);
 			walk(4);
-			click(-1, 1, 4, N);
+			serverClick(-1, 1, 4, N);
 			wait(6);
-			click(1, 3, 6, N);
+			serverClick(1, 3, 6, N);
 			wait(14);
 			// The hut's knocked down... and the Constructor builds it again from the copy.
 			server(p -> box(p.level(), -1, 1, 4, 1, 3, 6, AIR));
