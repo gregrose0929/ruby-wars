@@ -261,5 +261,13 @@
 	"item.rubymod.prospector_pick": "Prospector's Pick",
 	"item.rubymod.prospector_pick.desc": "Right-click: it chimes and sparkles toward the nearest Ruby Ore within 16 blocks.",
 	"item.rubymod.geode": "Geode",
-	"item.rubymod.geode.desc": "Right-click to crack it open for a surprise."
+	"item.rubymod.geode.desc": "Right-click to crack it open for a surprise.",
+	"block.rubymod.door_panel": "Door Panel",
+	"block.rubymod.door_panel.desc": "Build a wall of them for a hangar door, or lay them in a roof for a hatch: all the panels touching open together when one is powered, or with a Remote Control. Right-click with an empty hand: split open or roll up.",
+	"block.rubymod.lift_platform": "Lift Platform",
+	"block.rubymod.lift_platform.desc": "Lay a floor of them: they rise together (up to 16 blocks) with whatever's parked on them, and come back down. A button beside it, redstone or a Remote Control sends it. Right-click with an empty hand: how high.",
+	"block.rubymod.redstone_receiver": "Redstone Receiver",
+	"block.rubymod.redstone_receiver.desc": "A lever your Remote Control switches from afar: put it beside a Ruby Piston, lamps or any redstone.",
+	"item.rubymod.remote_control": "Remote Control",
+	"item.rubymod.remote_control.desc": "Four buttons for your Door Panels, Lift Platforms and Redstone Receivers. Crouch + right-click one to link it."
 }

@@ -61,7 +61,9 @@ public final class Movers {
 		int distance;
 		Vec3 pivot;
 		int age;
+		int ticks = TICKS;
 		Runnable done;
+		java.util.function.UnaryOperator<BlockState> after;
 		/** Whoever's standing on what slides, and where they started (they ride along). */
 		List<net.minecraft.world.entity.Entity> riders = new ArrayList<>();
 		List<Vec3> riderStarts = new ArrayList<>();
@@ -84,14 +86,15 @@ public final class Movers {
 	}
 
 	/**
-	 * The blocks joined to start, made of the same kind of material as it (wood, stone, metal, glass...), so a wooden
-	 * drawbridge never takes the stone floor it rests on with it. (Not through the machine itself.)
+	 * The blocks joined to start that are the very same block as it (all oak planks, all iron blocks...), so a door of
+	 * iron blocks never takes the stone wall or floor round it along. (Not through the machine itself.)
 	 */
 	public static List<BlockPos> attached(ServerLevel level, BlockPos machine, BlockPos start, String[] problem) {
 		BlockState first = level.getBlockState(start);
-		net.minecraft.world.level.block.SoundType material = first.getSoundType();
+		net.minecraft.world.level.block.Block kind = first.getBlock();
 		if (!movable(level, start, first)) {
-			problem[0] = "Nothing stuck to its front to move.";
+			problem[0] = first.isAir() ? "Nothing's touching its front to move (build on the side with the plate)."
+					: "It can't move " + first.getBlock().getName().getString() + ".";
 			return null;
 		}
 		List<BlockPos> out = new ArrayList<>();
@@ -104,13 +107,14 @@ public final class Movers {
 			BlockPos p = queue.poll();
 			out.add(p);
 			if (out.size() > MAX_BLOCKS) {
-				problem[0] = "That's too much to move (" + MAX_BLOCKS + " blocks at most): it takes everything of the same material joined to its front.";
+				problem[0] = "That's too much to move (" + MAX_BLOCKS + " blocks at most): it takes every " + kind.getName().getString()
+						+ " joined to its front. Build what moves from a different block than what's round it.";
 				return null;
 			}
 			for (Direction d : Direction.values()) {
 				BlockPos n = p.relative(d);
 				BlockState ns = level.getBlockState(n);
-				if (seen.add(n) && ns.getSoundType() == material && movable(level, n, ns)) {
+				if (seen.add(n) && ns.getBlock() == kind && movable(level, n, ns)) {
 					queue.add(n);
 				}
 			}
@@ -121,7 +125,36 @@ public final class Movers {
 	/** Part of what moves: a built block (not the ground, a Heart, another machine, or anything with contents). */
 	private static boolean movable(ServerLevel level, BlockPos p, BlockState s) {
 		return !s.isAir() && s.getFluidState().isEmpty() && !s.canBeReplaced() && !s.hasBlockEntity() && !Collapse.natural(s)
-				&& !s.is(ModBlocks.RUBY_HEART) && !s.is(ModBlocks.RUBY_BEARING) && !s.is(ModBlocks.RUBY_PISTON) && s.getDestroySpeed(level, p) >= 0;
+				&& !s.is(ModBlocks.RUBY_HEART) && !s.is(ModBlocks.RUBY_BEARING) && !s.is(ModBlocks.RUBY_PISTON) && !s.is(ModBlocks.DOOR_PANEL)
+				&& !s.is(ModBlocks.LIFT_PLATFORM) && s.getDestroySpeed(level, p) >= 0;
+	}
+
+	/** Show one player what would move: a sparkle in every block. */
+	public static void outline(ServerLevel level, net.minecraft.server.level.ServerPlayer player, List<BlockPos> blocks, int color) {
+		net.minecraft.core.particles.DustParticleOptions dust = new net.minecraft.core.particles.DustParticleOptions(color, 1.0F);
+		for (BlockPos p : blocks) {
+			for (int i = 0; i < 4; i++) {
+				double x = p.getX() + 0.1 + 0.8 * (i & 1);
+				double z = p.getZ() + 0.1 + 0.8 * (i >> 1);
+				level.sendParticles(player, dust, true, false, x, p.getY() + 1.05, z, 1, 0, 0, 0, 0);
+				level.sendParticles(player, dust, true, false, x, p.getY() - 0.05, z, 1, 0, 0, 0, 0);
+			}
+		}
+	}
+
+	/** Is anything moving at pos right now (from there, or on its way there)? */
+	public static boolean busyAt(BlockPos pos) {
+		for (Move m : MOVING) {
+			if (m.machine.equals(pos)) {
+				return true;
+			}
+			for (Part p : m.parts) {
+				if (p.from().equals(pos) || target(m, p.from()).equals(pos)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Where a block ends up. */
@@ -175,6 +208,15 @@ public final class Movers {
 			if (to.getY() < level.getMinY() || to.getY() > level.getMaxY()) {
 				return "That would go out of the world.";
 			}
+			// A slide doesn't go through walls on the way (an open Door Panel is a gap: a lift can rise up through a hatch).
+			for (int k = 1; m.slide != null && k < m.distance; k++) {
+				BlockPos q = p.relative(m.slide, k);
+				BlockState there = level.getBlockState(q);
+				if (!moving.contains(q) && !there.isAir() && !there.canBeReplaced()
+						&& !(there.is(ModBlocks.DOOR_PANEL) && there.getValue(dev.rubymod.block.DoorPanelBlock.OPEN))) {
+					return "Something's in the way (at " + q.getX() + ", " + q.getY() + ", " + q.getZ() + ").";
+				}
+			}
 		}
 		return null;
 	}
@@ -214,6 +256,32 @@ public final class Movers {
 		if (blocks == null) {
 			return problem[0];
 		}
+		return begin(level, m, blocks);
+	}
+
+	/**
+	 * Slide exactly these blocks (a Lift Platform) along by this many blocks, riders and all. key marks the move (busy
+	 * while it goes); after (if not null) changes each block as it lands. Null if started, or why not.
+	 */
+	public static String slideBlocks(ServerLevel level, BlockPos key, List<BlockPos> blocks, Direction way, int distance,
+			java.util.function.UnaryOperator<BlockState> after, Runnable done) {
+		if (busy(key)) {
+			return "It's still moving.";
+		}
+		Move m = new Move();
+		m.level = level;
+		m.machine = key;
+		m.slide = way;
+		m.distance = distance;
+		m.pivot = Vec3.atCenterOf(key);
+		m.after = after;
+		m.done = done;
+		// A lift takes its time (a smooth ride, not a launch).
+		m.ticks = Math.max(TICKS, distance * 6);
+		return begin(level, m, blocks);
+	}
+
+	private static String begin(ServerLevel level, Move m, List<BlockPos> blocks) {
 		String why = check(level, m, blocks);
 		if (why != null) {
 			return why;
@@ -294,22 +362,23 @@ public final class Movers {
 		for (Iterator<Move> it = MOVING.iterator(); it.hasNext();) {
 			Move m = it.next();
 			m.age++;
-			float t = Math.min(1, m.age / (float) TICKS);
+			float t = Math.min(1, m.age / (float) m.ticks);
 			float eased = t * t * (3 - 2 * t);
-			if (m.age % 2 == 0 && m.age < TICKS) {
+			if (m.age % 2 == 0 && m.age < m.ticks) {
 				for (Part p : m.parts) {
 					pose(m, p, eased);
 				}
 			}
 			carry(m, eased);
 			// The machine at work: a grind for a bearing, a clank for a piston, and a few sparks at its face.
-			if (m.age % 6 == 0 && m.age < TICKS) {
+			// (A lift rides quietly: no clanking all the way up.)
+			if (m.age % 6 == 0 && m.age < m.ticks && m.after == null) {
 				Vec3 c = m.pivot;
 				m.level.playSound(null, c.x, c.y, c.z, m.slide != null ? SoundEvents.CHAIN_PLACE : SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.7F,
 						m.slide != null ? 0.6F : 0.5F);
 				m.level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 3, 0.4, 0.4, 0.4, 0.05);
 			}
-			if (m.age >= TICKS + 2) {
+			if (m.age >= m.ticks + 2) {
 				finish(m);
 				it.remove();
 			}
@@ -332,6 +401,10 @@ public final class Movers {
 				sp.teleportTo(m.level, to.x, to.y, to.z, java.util.Set.of(net.minecraft.world.entity.Relative.Y_ROT, net.minecraft.world.entity.Relative.X_ROT), 0, 0, false);
 			} else {
 				e.teleportTo(to.x, to.y, to.z);
+				// A tank or helicopter someone's sitting in: their game moves it, so tell it where it is now.
+				if (e.getControllingPassenger() instanceof net.minecraft.server.level.ServerPlayer driver) {
+					driver.connection.send(net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket.fromEntity(e));
+				}
 			}
 			e.setDeltaMovement(Vec3.ZERO);
 			e.resetFallDistance();
@@ -347,6 +420,9 @@ public final class Movers {
 		for (Part p : m.parts) {
 			BlockPos to = target(m, p.from());
 			BlockState s = m.slide != null ? p.state() : turned(p.state(), m.axis, m.degrees);
+			if (m.after != null) {
+				s = m.after.apply(s);
+			}
 			BlockState there = m.level.getBlockState(to);
 			if (there.isAir() || there.canBeReplaced()) {
 				m.level.setBlock(to, s, 3);

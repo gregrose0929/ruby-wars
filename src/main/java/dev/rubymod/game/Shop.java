@@ -216,6 +216,10 @@ public final class Shop {
 			section("Moving parts");
 			item(ModBlocks.RUBY_BEARING, 1, 12);
 			item(ModBlocks.RUBY_PISTON, 1, 10);
+			item(ModBlocks.DOOR_PANEL, 8, 2);
+			item(ModBlocks.LIFT_PLATFORM, 4, 3);
+			item(ModBlocks.REDSTONE_RECEIVER, 1, 3);
+			item(ModItems.REMOTE_CONTROL, 1, 5);
 			section("Lights");
 			item(ModBlocks.FLOODLIGHT, 2, 1);
 

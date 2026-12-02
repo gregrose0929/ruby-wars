@@ -86,6 +86,16 @@ public class ModBlocks {
 			props().mapColor(MapColor.COLOR_RED).strength(3.0F, 6.0F).sound(SoundType.METAL));
 	public static final Block RUBY_PISTON = register("ruby_piston", p -> new dev.rubymod.block.RubyMoverBlock(false, p),
 			props().mapColor(MapColor.COLOR_RED).strength(3.0F, 6.0F).sound(SoundType.METAL));
+	/** Hangar doors and roof hatches: every panel touching is one door; redstone or a Remote Control opens it. */
+	public static final Block DOOR_PANEL = register("door_panel", dev.rubymod.block.DoorPanelBlock::new,
+			props().mapColor(MapColor.METAL).strength(4.0F, 9.0F).sound(SoundType.METAL).isRedstoneConductor((s, l, p) -> false));
+	/** A lift: every platform touching rises together, riders and all. */
+	public static final Block LIFT_PLATFORM = register("lift_platform", dev.rubymod.block.LiftPlatformBlock::new,
+			props().mapColor(MapColor.COLOR_YELLOW).strength(3.0F, 6.0F).sound(SoundType.METAL).isRedstoneConductor((s, l, p) -> false));
+	/** A lever worked by a Remote Control. */
+	public static final Block REDSTONE_RECEIVER = register("redstone_receiver", dev.rubymod.block.RedstoneReceiverBlock::new,
+			props().mapColor(MapColor.COLOR_RED).strength(2.0F, 6.0F).sound(SoundType.METAL).isRedstoneConductor((s, l, p) -> false)
+					.lightLevel(s -> s.getValue(dev.rubymod.block.RedstoneReceiverBlock.POWERED) ? 7 : 0));
 	public static final Block KEYCARD_READER = register("keycard_reader", dev.rubymod.block.KeycardReaderBlock::new,
 			props().mapColor(MapColor.COLOR_BLACK).strength(3.0F, 6.0F).sound(SoundType.METAL).lightLevel(s -> s.getValue(dev.rubymod.block.KeycardReaderBlock.POWERED) ? 9 : 0));
 	public static final Block SECURITY_CAMERA = register("security_camera",

@@ -124,3 +124,7 @@ monitor 106 security_camera.mp4 Watching and alarms
 ruby_chestplate 84 ruby_helmet.mp4 Ruby armor and tools
 ruby_leggings 84 ruby_helmet.mp4 Ruby armor and tools
 ruby_boots 84 ruby_helmet.mp4 Ruby armor and tools
+door_panel 204 door_panel.mp4 Moving parts
+lift_platform 135 lift_platform.mp4 Moving parts
+remote_control 120 remote_control.mp4 Moving parts
+redstone_receiver 111 redstone_receiver.mp4 Moving parts

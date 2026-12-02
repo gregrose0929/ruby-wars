@@ -1779,6 +1779,7 @@ public final class SelfTest {
 			level.setBlockAndUpdate(laser, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 			level.setBlockAndUpdate(turret, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		}
+		redstoneChecks(level, alpha, base);
 		data.phase = Phase.WAR;
 		check("protection: claims open on Battle Day", Rules.canBuild(bravo, level, inside));
 		var alphaWas = alpha.position();
@@ -2307,6 +2308,131 @@ public final class SelfTest {
 	}
 
 	/** Building: ready-made plans, the wand's new shapes, and a Constructor repairing a wall where it was copied. */
+	/** Moving parts: the Ruby Piston takes only its own kind of block; hangar doors, hatches, lifts, receivers and the remote. */
+	private void redstoneChecks(ServerLevel level, FakePlayer alpha, BlockPos base) {
+		var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+		var up = net.minecraft.core.Direction.UP;
+		BlockPos o = base.offset(3, 24, -7);
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(-1, -1, -1), o.offset(7, 9, 7))) {
+			level.setBlock(p, air, 2 | 16);
+		}
+		// The piston: an iron gate in a stone wall moves without the wall.
+		level.setBlockAndUpdate(o, ModBlocks.RUBY_PISTON.defaultBlockState().setValue(dev.rubymod.block.RubyMoverBlock.FACING, up));
+		level.setBlockAndUpdate(o.above(), net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState());
+		level.setBlockAndUpdate(o.above(2), net.minecraft.world.level.block.Blocks.IRON_BLOCK.defaultBlockState());
+		level.setBlockAndUpdate(o.above().east(), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+		String[] problem = new String[1];
+		var moves = dev.rubymod.game.Movers.attached(level, o, up, problem);
+		check("ruby piston: it moves only the kind of block touching its plate, not the wall round it (" + (moves == null ? problem[0] : moves.size()) + ")",
+				moves != null && moves.size() == 2);
+		for (BlockPos p : BlockPos.betweenClosed(o, o.offset(1, 2, 0))) {
+			level.setBlock(p, air, 2 | 16);
+		}
+
+		// A hangar door: 3 wide, 2 high.
+		BlockPos d = o.offset(0, 0, 3);
+		List<BlockPos> door = new ArrayList<>();
+		for (int x = 0; x < 3; x++) {
+			for (int y = 0; y < 2; y++) {
+				level.setBlockAndUpdate(d.offset(x, y, 0), ModBlocks.DOOR_PANEL.defaultBlockState());
+				door.add(d.offset(x, y, 0));
+			}
+		}
+		java.util.function.Predicate<Boolean> all = open -> door.stream().allMatch(p -> level.getBlockState(p).is(ModBlocks.DOOR_PANEL)
+				&& level.getBlockState(p).getValue(dev.rubymod.block.DoorPanelBlock.OPEN) == open
+				&& level.getBlockState(p).getCollisionShape(level, p).isEmpty() == open);
+		check("door panel: a wall of them is a hangar door, a floor of them a hatch",
+				dev.rubymod.game.Doors.name(dev.rubymod.game.Doors.group(level, d)).equals("Hangar Door")
+						&& dev.rubymod.game.Doors.isHatch(List.of(o, o.east())) && dev.rubymod.game.Doors.group(level, d).size() == 6);
+		level.setBlockAndUpdate(d.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState());
+		check("door panel: power one panel and the whole door opens (and you can go through)", all.test(true));
+		for (int i = 0; i < 40; i++) {
+			dev.rubymod.game.Doors.tick();
+		}
+		level.setBlockAndUpdate(d.west(), air);
+		for (int i = 0; i < 40; i++) {
+			dev.rubymod.game.Doors.tick();
+		}
+		check("door panel: power off and it shuts again", all.test(false));
+		alpha.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		var styled = alpha.gameMode.useItemOn(alpha, level, ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+				new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(d), up, d, false));
+		check("door panel: an empty-hand click switches the whole door to rolling up (" + styled + ")", door.stream().allMatch(p ->
+				level.getBlockState(p).getValue(dev.rubymod.block.DoorPanelBlock.STYLE) == dev.rubymod.block.DoorPanelBlock.Style.SLIDE));
+		dev.rubymod.game.Doors.set(level, d, true);
+		for (int i = 0; i < 40; i++) {
+			dev.rubymod.game.Doors.tick();
+		}
+		var stand = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		stand.snapTo(d.getX() + 1.5, d.getY(), d.getZ() + 0.5, 0, 0);
+		level.addFreshEntity(stand);
+		String trapped = dev.rubymod.game.Doors.set(level, d, false);
+		check("door panel: it won't shut on someone standing in the doorway (" + trapped + ")", trapped != null && all.test(true));
+		stand.discard();
+
+		// A lift, 2 by 2, going up 3, with a hatch in the way.
+		BlockPos l = o.offset(4, 0, 0);
+		List<BlockPos> lift = new ArrayList<>();
+		for (int x = 0; x < 2; x++) {
+			for (int z = 0; z < 2; z++) {
+				level.setBlockAndUpdate(l.offset(x, 0, z), ModBlocks.LIFT_PLATFORM.defaultBlockState().setValue(dev.rubymod.block.LiftPlatformBlock.HEIGHT, 3));
+				level.setBlockAndUpdate(l.offset(x, 2, z), ModBlocks.DOOR_PANEL.defaultBlockState());
+				lift.add(l.offset(x, 0, z));
+			}
+		}
+		String shut = dev.rubymod.game.Lifts.toggle(level, l);
+		check("lift: it won't go up through a shut hatch (" + shut + ")", shut != null);
+		dev.rubymod.game.Doors.set(level, l.above(2), true);
+		var rider = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		rider.snapTo(l.getX() + 1.0, l.getY() + 1, l.getZ() + 1.0, 0, 0);
+		level.addFreshEntity(rider);
+		String go = dev.rubymod.game.Lifts.toggle(level, l);
+		for (int i = 0; i < 60; i++) {
+			dev.rubymod.game.Movers.tick();
+			dev.rubymod.game.Doors.tick();
+		}
+		boolean raised = lift.stream().allMatch(p -> level.getBlockState(p).isAir() && level.getBlockState(p.above(3)).is(ModBlocks.LIFT_PLATFORM)
+				&& level.getBlockState(p.above(3)).getValue(dev.rubymod.block.LiftPlatformBlock.RAISED));
+		check("lift: up through the open hatch, carrying what's on it (" + go + ", rider at " + String.format(java.util.Locale.ROOT, "%.1f", rider.getY() - l.getY()) + ")",
+				go == null && raised && Math.abs(rider.getY() - (l.getY() + 4)) < 0.3);
+		rider.discard();
+		dev.rubymod.game.Lifts.toggle(level, l.above(3));
+		for (int i = 0; i < 60; i++) {
+			dev.rubymod.game.Movers.tick();
+		}
+		check("lift: and back down", lift.stream().allMatch(p -> level.getBlockState(p).is(ModBlocks.LIFT_PLATFORM)
+				&& !level.getBlockState(p).getValue(dev.rubymod.block.LiftPlatformBlock.RAISED)));
+
+		// The remote: button 1 works the receiver and the hangar door together.
+		BlockPos r = o.offset(0, 4, 0);
+		level.setBlockAndUpdate(r, ModBlocks.REDSTONE_RECEIVER.defaultBlockState());
+		dev.rubymod.game.Doors.finishAll();
+		var alphaAt = alpha.position();
+		alpha.setPos(o.getX() + 0.5, o.getY() + 1, o.getZ() + 0.5);
+		var remote = new ItemStack(dev.rubymod.registry.ModItems.REMOTE_CONTROL);
+		alpha.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, remote);
+		alpha.setShiftKeyDown(true);
+		for (BlockPos p : new BlockPos[] {r, d.above()}) {
+			remote.useOn(new net.minecraft.world.item.context.UseOnContext(alpha, net.minecraft.world.InteractionHand.MAIN_HAND,
+					new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(p), up, p, false)));
+		}
+		alpha.setShiftKeyDown(false);
+		boolean wasOpen = dev.rubymod.game.Doors.isOpen(level, d);
+		remote.use(level, alpha, net.minecraft.world.InteractionHand.MAIN_HAND);
+		boolean on = level.getBlockState(r).getValue(dev.rubymod.block.RedstoneReceiverBlock.POWERED);
+		boolean powers = level.hasNeighborSignal(r.east());
+		boolean toggled = dev.rubymod.game.Doors.isOpen(level, d) != wasOpen;
+		check("remote control: one button switches the receiver and opens or shuts the door (" + dev.rubymod.item.RemoteControlItem.links(remote).size()
+				+ " linked, " + on + " " + powers + " " + toggled + ")", dev.rubymod.item.RemoteControlItem.links(remote).size() == 2 && on && powers && toggled);
+		alpha.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		alpha.setPos(alphaAt);
+		dev.rubymod.game.Doors.finishAll();
+		dev.rubymod.game.Movers.finishAll();
+		for (BlockPos p : BlockPos.betweenClosed(o.offset(-1, -1, -1), o.offset(7, 9, 7))) {
+			level.setBlock(p, air, 2 | 16);
+		}
+	}
+
 	private void buildingChecks(ServerLevel level, FakePlayer alpha) {
 		// The plans: all fit a Blueprint, and each says what it needs.
 		boolean fit = true;

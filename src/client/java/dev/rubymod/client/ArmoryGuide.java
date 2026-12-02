@@ -189,10 +189,18 @@ public final class ArmoryGuide {
 				"constructor");
 		add("constructor", "Builds what's on a Blueprint, taking blocks from chests next to it. It can also repair your base where it was copied.",
 				"blueprint", "minecraft:chest");
-		add("ruby_bearing", "Spins the blocks stuck to its face when it gets a redstone signal: make turning doors, gates and drawbridges.",
+		add("ruby_bearing", "Swings the blocks of one kind touching its face a quarter (or half) turn on a redstone signal: drawbridges and gates. Right-click with an empty hand to see what moves.",
 				"keycard_reader", "minecraft:lever");
-		add("ruby_piston", "Slides the blocks in front of it up to eight blocks when it gets a redstone signal: hidden walls, doors and lifts.",
+		add("ruby_piston", "Slides the blocks of one kind touching its plate up to eight blocks on a redstone signal: hidden walls and gates. Right-click with an empty hand to see what moves.",
 				"keycard_reader", "minecraft:lever");
+		add("door_panel", "Build a wall of them for a hangar door, or a floor of them in your roof for a hatch. Power any panel (or use a Remote Control) and the whole door opens; empty-hand right-click to split it open or roll it up.",
+				"remote_control", "lift_platform", "minecraft:lever");
+		add("lift_platform", "Lay a floor of them under a helicopter or tank. A button beside it, redstone or a Remote Control sends it up (up to 16 blocks) and back down, riders and all; it can rise through an open Roof Hatch.",
+				"remote_control", "door_panel", "minecraft:stone_button");
+		add("redstone_receiver", "A lever your Remote Control switches from afar. Put it beside a Ruby Piston, lamps or any redstone.",
+				"remote_control", "ruby_piston");
+		add("remote_control", "Four buttons. Crouch + right-click a Door Panel, Lift Platform or Redstone Receiver to link it to the button you're on (one button can open the hatch and send the lift up). Right-click to press.",
+				"door_panel", "lift_platform", "redstone_receiver");
 		add("floodlight", "A bright light for your base, so nobody sneaks up in the dark.");
 
 		// ----- Security -----

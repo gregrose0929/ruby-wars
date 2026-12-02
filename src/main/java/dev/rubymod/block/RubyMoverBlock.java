@@ -24,8 +24,9 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * The Ruby Bearing and the Ruby Piston: power one (a lever, a button held, any redstone) and the blocks stuck to its
  * front move: a bearing swings them a quarter turn round its axis (a drawbridge, a roof that opens), a piston slides
- * them out (a sliding gate, a lift). Power off, and they go back. Right-click with an empty hand to set it up: a
- * piston's push, a bearing's direction (crouch: a quarter or a half turn).
+ * them out (a sliding gate, a lift). Power off, and they go back. What moves: every block of the kind touching its
+ * plate, joined together. Right-click with an empty hand to set it up (a piston's push, a bearing's direction; crouch:
+ * a quarter or a half turn); each click sparkles what it'll move.
  */
 public class RubyMoverBlock extends Block {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -60,34 +61,68 @@ public class RubyMoverBlock extends Block {
 		return defaultBlockState().setValue(FACING, context.getClickedFace());
 	}
 
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity by, net.minecraft.world.item.ItemStack stack) {
+		if (by instanceof ServerPlayer p) {
+			Direction f = state.getValue(FACING);
+			p.sendSystemMessage(Component.literal((bearing ? "Ruby Bearing" : "Ruby Piston") + ": its plate faces " + way(f) + ". Build what it moves touching the plate, "
+					+ "all from one kind of block (it takes every block of that kind joined together). Right-click it with an empty hand to see what "
+					+ "it'll move and change its settings; power it with a lever or button.").withStyle(ChatFormatting.LIGHT_PURPLE));
+		}
+	}
+
+	private static String way(Direction d) {
+		return switch (d) {
+			case UP -> "up";
+			case DOWN -> "down";
+			default -> d.getName();
+		};
+	}
+
 	/**
 	 * Settings (empty hand, while its blocks are home): a piston's push (1 to 8 blocks, round and round); a bearing's
-	 * direction, or (crouching) a quarter or a half turn.
+	 * direction, or (crouching) a quarter or a half turn. Every click also sparkles what it'll move.
 	 */
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (!player.getMainHandItem().isEmpty()) {
+			return InteractionResult.PASS; // (holding something: place it, or use it, as usual)
+		}
 		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
+		}
+		if (!(player instanceof ServerPlayer sp) || !dev.rubymod.game.Rules.canInteract(player, level, pos, state)) {
+			return InteractionResult.PASS;
 		}
 		if (state.getValue(OUT) || Movers.busy(pos)) {
 			player.sendOverlayMessage(Component.literal("Change it while its blocks are home (power it off first).").withStyle(ChatFormatting.YELLOW));
 			return InteractionResult.SUCCESS;
 		}
+		String setting;
 		if (!bearing) {
 			int d = state.getValue(DISTANCE) % 8 + 1;
-			level.setBlock(pos, state.setValue(DISTANCE, d), 3);
-			player.sendOverlayMessage(Component.literal("Ruby Piston: pushes " + d + (d == 1 ? " block" : " blocks") + " now.").withStyle(ChatFormatting.LIGHT_PURPLE));
+			state = state.setValue(DISTANCE, d);
+			setting = "pushes " + d + (d == 1 ? " block" : " blocks") + " " + way(state.getValue(FACING));
 		} else if (player.isShiftKeyDown()) {
-			boolean half = !state.getValue(HALF);
-			level.setBlock(pos, state.setValue(HALF, half), 3);
-			player.sendOverlayMessage(Component.literal("Ruby Bearing: turns " + (half ? "half way round" : "a quarter turn") + " now.")
-					.withStyle(ChatFormatting.LIGHT_PURPLE));
+			state = state.setValue(HALF, !state.getValue(HALF));
+			setting = "turns " + (state.getValue(HALF) ? "half way round" : "a quarter turn");
 		} else {
-			boolean reversed = !state.getValue(REVERSED);
-			level.setBlock(pos, state.setValue(REVERSED, reversed), 3);
-			player.sendOverlayMessage(Component.literal("Ruby Bearing: it'll swing " + (reversed ? "the other way" : "the first way") + " now.")
-					.withStyle(ChatFormatting.LIGHT_PURPLE));
+			state = state.setValue(REVERSED, !state.getValue(REVERSED));
+			setting = "swings " + (state.getValue(REVERSED) ? "the other way" : "the first way");
 		}
+		level.setBlock(pos, state, 3);
+		String[] problem = new String[1];
+		java.util.List<BlockPos> blocks = Movers.attached((ServerLevel) level, pos, state.getValue(FACING), problem);
+		String what;
+		if (blocks == null) {
+			what = problem[0];
+		} else {
+			Movers.outline((ServerLevel) level, sp, blocks, 0xFF55FF);
+			String name = level.getBlockState(blocks.get(0)).getBlock().getName().getString();
+			what = "moves " + blocks.size() + " " + name + (blocks.size() == 1 ? "" : " blocks") + " (sparkling).";
+		}
+		player.sendOverlayMessage(Component.literal((bearing ? "Ruby Bearing: " : "Ruby Piston: ") + setting + "; " + what)
+				.withStyle(blocks == null ? ChatFormatting.YELLOW : ChatFormatting.LIGHT_PURPLE));
 		return InteractionResult.SUCCESS;
 	}
 

@@ -41,6 +41,9 @@
 		"rubymod:ruby_piston",
 		"rubymod:keycard_reader",
 		"rubymod:assembler",
-		"rubymod:ore_silo"
+		"rubymod:ore_silo",
+		"rubymod:door_panel",
+		"rubymod:lift_platform",
+		"rubymod:redstone_receiver"
 	]
 }

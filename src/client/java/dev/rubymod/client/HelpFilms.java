@@ -1927,6 +1927,116 @@ final class HelpFilms {
 			click(-1, 1, 5, N);
 			wait(60);
 		});
+		// A hangar door in a stone frame, a helicopter parked behind it, and a lever on the frame.
+		film("door_panel", sec, 1, at(7.5, 3.8, -3.0, 0, 2.2, 7), p -> {
+			box(p.level(), -5, 1, 8, 5, 5, 8, Blocks.STONE_BRICKS.defaultBlockState());
+			box(p.level(), -3, 1, 8, 3, 4, 8, block("door_panel").defaultBlockState());
+			ride(p, "attack_heli", 0, 15);
+			put(p.level(), -4, 2, 7, Blocks.LEVER.defaultBlockState()
+					.setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+					.setValue(net.minecraft.world.level.block.LeverBlock.FACING, N));
+		}, () -> {
+			stand(-4, 5);
+			holding(null);
+			face(-4, 2.5, 7.5);
+			wait(10);
+			serverClick(-4, 2, 7, N);
+			wait(50);
+			serverClick(-4, 2, 7, N);
+			wait(75);
+			// Empty-hand click on the door: now it rolls up.
+			serverClick(-3, 2, 8, N);
+			wait(12);
+			serverClick(-4, 2, 7, N);
+			wait(55);
+		});
+		// A lift with a jeep on it, and a button on the post beside it at the bottom and the top.
+		film("lift_platform", sec, 1, at(8.5, 4.5, -2.5, 0, 3.0, 5), p -> {
+			for (int x = -1; x <= 1; x++) {
+				for (int z = 4; z <= 6; z++) {
+					put(p.level(), x, 1, z, block("lift_platform").defaultBlockState().setValue(dev.rubymod.block.LiftPlatformBlock.HEIGHT, 4));
+				}
+			}
+			box(p.level(), 3, 1, 5, 3, 5, 5, Blocks.STONE_BRICKS.defaultBlockState());
+			for (int y : new int[] {1, 5}) {
+				put(p.level(), 2, y, 5, Blocks.STONE_BUTTON.defaultBlockState()
+						.setValue(net.minecraft.world.level.block.ButtonBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.WALL)
+						.setValue(net.minecraft.world.level.block.ButtonBlock.FACING, Direction.WEST));
+			}
+			p.level().getServer().execute(() -> {
+				var jeep = BuiltInRegistries.ENTITY_TYPE.getValue(RubyMod.id("jeep")).create(p.level(), EntitySpawnReason.COMMAND);
+				if (jeep != null) {
+					jeep.snapTo(base.getX() + 0.5, base.getY() + 2, base.getZ() + 5.5, 90, 0);
+					p.level().addFreshEntity(jeep);
+				}
+			});
+		}, () -> {
+			stand(3, 3);
+			holding(null);
+			face(2.5, 1.5, 5.5);
+			wait(10);
+			serverClick(2, 1, 5, Direction.WEST);
+			wait(60);
+			face(2.5, 5.5, 5.5);
+			wait(8);
+			serverClick(2, 5, 5, Direction.WEST);
+			wait(55);
+		});
+		// The Remote: link the roof hatch and the lift to one button, press it, and the helicopter rises out through the roof.
+		film("remote_control", sec, 1, at(10.5, 4.0, -4.5, 0, 5.0, 5), p -> {
+			box(p.level(), -4, 6, 1, 4, 6, 9, Blocks.SMOOTH_STONE.defaultBlockState());
+			for (int[] c : new int[][] {{-4, 1}, {4, 1}, {-4, 9}, {4, 9}}) {
+				box(p.level(), c[0], 1, c[1], c[0], 5, c[1], Blocks.STONE_BRICKS.defaultBlockState());
+			}
+			box(p.level(), -2, 6, 3, 2, 6, 7, block("door_panel").defaultBlockState());
+			box(p.level(), -2, 1, 3, 2, 1, 7, block("lift_platform").defaultBlockState().setValue(dev.rubymod.block.LiftPlatformBlock.HEIGHT, 7));
+			p.level().getServer().execute(() -> {
+				var heli = BuiltInRegistries.ENTITY_TYPE.getValue(RubyMod.id("attack_heli")).create(p.level(), EntitySpawnReason.COMMAND);
+				if (heli != null) {
+					heli.snapTo(base.getX() + 0.5, base.getY() + 2, base.getZ() + 5.5, 0, 0);
+					p.level().addFreshEntity(heli);
+				}
+			});
+		}, () -> {
+			stand(5.5, 0);
+			holding("remote_control");
+			wait(8);
+			server(p -> p.setShiftKeyDown(true));
+			face(0.5, 6.5, 5.5);
+			serverClick(0, 6, 5, Direction.DOWN);
+			wait(12);
+			face(2.5, 1.5, 3.5);
+			serverClick(2, 1, 3, Direction.UP);
+			wait(12);
+			server(p -> p.setShiftKeyDown(false));
+			wait(6);
+			then(0, mc -> swing());
+			server(p -> p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND));
+			wait(80);
+		});
+		// The Receiver: beside a Ruby Piston gate, worked by the Remote.
+		film("redstone_receiver", sec, 1, SIDE, p -> {
+			put(p.level(), -2, 1, 5, block("ruby_piston").defaultBlockState().setValue(dev.rubymod.block.RubyMoverBlock.FACING, Direction.EAST)
+					.setValue(dev.rubymod.block.RubyMoverBlock.DISTANCE, 2));
+			box(p.level(), -1, 1, 5, -1, 3, 5, Blocks.IRON_BLOCK.defaultBlockState());
+			put(p.level(), -2, 1, 4, block("redstone_receiver").defaultBlockState());
+		}, () -> {
+			stand(-1, 1);
+			holding("remote_control");
+			wait(8);
+			server(p -> p.setShiftKeyDown(true));
+			face(-1.5, 1.5, 4.5);
+			serverClick(-2, 1, 4, Direction.UP);
+			wait(10);
+			server(p -> p.setShiftKeyDown(false));
+			wait(6);
+			then(0, mc -> swing());
+			server(p -> p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND));
+			wait(45);
+			then(0, mc -> swing());
+			server(p -> p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND));
+			wait(40);
+		});
 		film("floodlight", "Lights", 1, WIDE, p -> time(p.level().getServer(), "midnight"), () -> {
 			place("floodlight", 0, 3);
 			wait(30);

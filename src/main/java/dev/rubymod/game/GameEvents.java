@@ -170,6 +170,7 @@ public final class GameEvents {
 			SupplyDrops.clear(server);
 			Collapse.clear();
 			Movers.finishAll();
+			Doors.finishAll();
 			NightBattle.clear();
 			SeasonTicker.onStopping();
 			SeasonData.save();
@@ -229,6 +230,7 @@ public final class GameEvents {
 			Storms.tick(server);
 			Collapse.tick(server);
 			Movers.tick();
+			Doors.tick();
 			NightBattle.tick(server);
 			VersionCheck.tick(server);
 			if (server.getTickCount() % 10 == 0) {

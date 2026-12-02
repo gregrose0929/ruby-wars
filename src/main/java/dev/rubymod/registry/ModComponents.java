@@ -71,6 +71,19 @@ public class ModComponents {
 			RubyMod.id("wand_mode"),
 			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+	/** What a Remote Control's buttons work (see RemoteControlItem.Link). */
+	public static final DataComponentType<List<String>> REMOTE_LINKS = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE,
+			RubyMod.id("remote_links"),
+			DataComponentType.<List<String>>builder().persistent(Codec.STRING.listOf())
+					.networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
+
+	/** The Remote Control button it's on (0 to 3). */
+	public static final DataComponentType<Integer> REMOTE_BUTTON = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE,
+			RubyMod.id("remote_button"),
+			DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
 	public static void initialize() {
 	}
 }

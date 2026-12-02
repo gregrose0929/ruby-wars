@@ -69,6 +69,8 @@ public class ModItems {
 			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	public static final Item ARCHITECT_WAND = register("architect_wand", dev.rubymod.item.ArchitectWandItem::new,
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	/** Opens hangar doors and hatches, sends lifts up and down, and switches Redstone Receivers, from anywhere nearby. */
+	public static final Item REMOTE_CONTROL = register("remote_control", dev.rubymod.item.RemoteControlItem::new, new Item.Properties().stacksTo(1));
 	/** Turns machines and belts, and picks them up (machines keep their tier). */
 	public static final Item RUBY_WRENCH = register("ruby_wrench", dev.rubymod.item.WrenchItem::new, new Item.Properties().stacksTo(1));
 	/** Puts up a dummy in your base for your defenses to practise on. */

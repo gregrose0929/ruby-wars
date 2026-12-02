@@ -1,0 +1,52 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"north": "rubymod:block/redstone_receiver_side_on",
+		"south": "rubymod:block/redstone_receiver_side_on",
+		"east": "rubymod:block/redstone_receiver_side_on",
+		"west": "rubymod:block/redstone_receiver_side_on",
+		"up": "rubymod:block/redstone_receiver_top_on",
+		"down": "rubymod:block/security_steel",
+		"particle": "rubymod:block/redstone_receiver_side_on"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#north",
+					"cullface": "north"
+				},
+				"south": {
+					"texture": "#south",
+					"cullface": "south"
+				},
+				"east": {
+					"texture": "#east",
+					"cullface": "east"
+				},
+				"west": {
+					"texture": "#west",
+					"cullface": "west"
+				},
+				"up": {
+					"texture": "#up",
+					"cullface": "up"
+				},
+				"down": {
+					"texture": "#down",
+					"cullface": "down"
+				}
+			}
+		}
+	]
+}
