@@ -289,6 +289,7 @@ public final class GameEvents {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			dev.rubymod.entity.DronePilots.interrupt(handler.getPlayer());
 			BaseSecurity.stop(handler.getPlayer());
+			DefenseCoverage.forget(handler.getPlayer().getUUID());
 			Duels.onLeave(server, handler.getPlayer());
 			Horde.onLeave(server, handler.getPlayer());
 			dev.rubymod.game.rift.Rift.onDisconnect(handler.getPlayer());
@@ -302,6 +303,8 @@ public final class GameEvents {
 
 		ServerPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.JetpackThrust.TYPE, (payload, context) ->
 				Jetpacks.setThrusting(context.player(), payload.on()));
+		ServerPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.RangeView.TYPE, (payload, context) ->
+				DefenseCoverage.toggle(context.player(), payload.on()));
 		ServerPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.CameraInput.TYPE, (payload, context) ->
 				BaseSecurity.input(context.player(), payload.next(), payload.exit()));
 		ServerPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.DroneInput.TYPE, (payload, context) ->

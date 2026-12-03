@@ -498,6 +498,36 @@ public final class MorePayloads {
 		}
 	}
 
+	/** One defense's reach, for the range view: where it is, how far it reaches, and its colour (which also says its shape). */
+	public record DefenseRange(double x, double y, double z, float range, int color) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, DefenseRange> CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, DefenseRange::x,
+				ByteBufCodecs.DOUBLE, DefenseRange::y, ByteBufCodecs.DOUBLE, DefenseRange::z, ByteBufCodecs.FLOAT, DefenseRange::range, ByteBufCodecs.INT,
+				DefenseRange::color, DefenseRange::new);
+	}
+
+	/** Server to client: your base's defenses and how far each reaches (empty: hide the range view). */
+	public record DefenseRanges(List<DefenseRange> ranges) implements CustomPacketPayload {
+		public static final Type<DefenseRanges> TYPE = new Type<>(RubyMod.id("defense_ranges"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DefenseRanges> CODEC = StreamCodec.composite(
+				DefenseRange.CODEC.apply(ByteBufCodecs.list()), DefenseRanges::ranges, DefenseRanges::new);
+
+		@Override
+		public Type<DefenseRanges> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: the range view key, on or off. */
+	public record RangeView(boolean on) implements CustomPacketPayload {
+		public static final Type<RangeView> TYPE = new Type<>(RubyMod.id("range_view"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, RangeView> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, RangeView::on, RangeView::new);
+
+		@Override
+		public Type<RangeView> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server to client: a drone spotted these (entity ids): they glow for you for this many seconds. */
 	public record DroneGlow(List<Integer> ids, int seconds) implements CustomPacketPayload {
 		public static final Type<DroneGlow> TYPE = new Type<>(RubyMod.id("drone_glow"));
@@ -777,6 +807,8 @@ public final class MorePayloads {
 		PayloadTypeRegistry.clientboundPlay().register(DroneView.TYPE, DroneView.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DroneInput.TYPE, DroneInput.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DroneGlow.TYPE, DroneGlow.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(DefenseRanges.TYPE, DefenseRanges.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RangeView.TYPE, RangeView.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(CameraInput.TYPE, CameraInput.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(StormState.TYPE, StormState.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(DeathInfo.TYPE, DeathInfo.CODEC);

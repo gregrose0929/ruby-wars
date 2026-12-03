@@ -4725,6 +4725,7 @@ public final class AutoTest {
 			case "firecheck" -> fireCheckScript();
 			case "stormcheck" -> stormCheckScript();
 			case "securitycheck" -> securityCheckScript();
+			case "rangecheck" -> rangeCheckScript();
 			case "grapplecheck" -> grappleCheckScript();
 			case "borercheck" -> borerCheckScript();
 			case "coasterspace" -> coasterSpaceScript();
@@ -6481,6 +6482,53 @@ public final class AutoTest {
 		then(2, mc -> shot(mc, "grapple-1-flying"));
 		then(100, mc -> log("grapple: highest {}, landed at {}, health {}, hook damage {}", best[0], mc.player.blockPosition(), mc.player.getHealth(),
 				mc.player.getMainHandItem().getDamageValue()));
+	}
+
+	/** The range view (O): a Shield Generator's bubble, a SAM Site's and a Radar's reach, a Sentry Turret's ring. */
+	private static void rangeCheckScript() {
+		then(5, mc -> {
+			command(mc, "time set noon");
+			command(mc, "gamemode creative @a");
+			command(mc, "execute as @p at @s run tp @s ~400 ~ ~-300 0 0");
+		});
+		then(200, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var level = p.level();
+			var base = p.blockPosition();
+			level.setBlockAndUpdate(base.offset(0, 0, 14), dev.rubymod.registry.ModBlocks.RUBY_HEART.defaultBlockState());
+			dev.rubymod.game.Claims.onHeartPlaced(level, p, base.offset(0, 0, 14));
+			level.setBlockAndUpdate(base.offset(0, 0, 10), dev.rubymod.registry.ModBlocks.SHIELD_GENERATOR.defaultBlockState());
+			level.setBlockAndUpdate(base.offset(-8, 0, 18), dev.rubymod.registry.ModBlocks.SAM_SITE.defaultBlockState());
+			level.setBlockAndUpdate(base.offset(8, 0, 18), dev.rubymod.registry.ModBlocks.RADAR_STATION.defaultBlockState());
+			level.setBlockAndUpdate(base.offset(6, 0, 6), dev.rubymod.registry.ModBlocks.SENTRY_TURRET.defaultBlockState());
+			p.getInventory().setItem(p.getInventory().getSelectedSlot(), net.minecraft.world.item.ItemStack.EMPTY);
+		}));
+		then(100, mc -> {
+			mc.player.setXRot(10);
+			shot(mc, "ranges-1-off");
+			DefenseRangeView.toggle();
+		});
+		then(60, mc -> {
+			log("ranges: on {}, drawing {}", DefenseRangeView.on(), DefenseRangeView.count());
+			shot(mc, "ranges-2-on");
+		});
+		then(5, mc -> {
+			mc.player.getAbilities().flying = true;
+			command(mc, "execute as @p at @s run tp @s ~-26 ~22 ~-8 -60 30");
+		});
+		then(40, mc -> shot(mc, "ranges-3-above"));
+		then(5, mc -> command(mc, "execute as @p at @s run tp @s ~-60 ~40 ~-60 -45 20"));
+		then(40, mc -> shot(mc, "ranges-3b-far"));
+		then(5, mc -> {
+			mc.player.getAbilities().flying = false;
+			command(mc, "execute as @p at @s run tp @s ~86 ~-62 ~82 0 -10");
+		});
+		then(40, mc -> shot(mc, "ranges-4-inside"));
+		then(5, mc -> DefenseRangeView.toggle());
+		then(40, mc -> {
+			log("ranges: off again: on {}, drawing {}", DefenseRangeView.on(), DefenseRangeView.count());
+			shot(mc, "ranges-5-hidden");
+		});
 	}
 
 		/** Base security: two cameras and a Monitor (watch, next camera, step away), a laser, a keycard door. */

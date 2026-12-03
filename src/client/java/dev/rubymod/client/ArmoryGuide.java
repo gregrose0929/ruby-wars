@@ -113,12 +113,12 @@ public final class ArmoryGuide {
 		add("railgun", "A big gun you sit in: each shot crosses 400 blocks at once and goes through up to three targets. Each shot uses a lot of power.",
 				"battery", "combustion_generator", "solar_panel");
 		add("flak_cannon", "Fires bursting shells at enemy aircraft within 80 blocks, all by itself. Load it with Heavy Ammo (by hand or by belt); it tells you when it runs low.", "heavy_ammo");
-		add("sam_site", "Fires missiles at enemy aircraft within 180 blocks, all by itself. Reload it with rubies (right-click it).", "ruby");
+		add("sam_site", "Fires missiles at enemy aircraft within 180 blocks, all by itself. Reload it with rubies (right-click it). Press O to see how far it reaches.", "ruby");
 		add("point_defense", "A fast automatic gun that shreds missiles, bombs and drones near it. Runs on power.", "battery", "combustion_generator");
 		add("missile_interceptor", "Shoots down missiles and shells headed for your base. Recharge it with rubies (right-click it).", "ruby");
-		add("shield_generator", "Puts a dome over your base that destroys rockets, shells and bombs coming in. Uses power for each one it stops.",
+		add("shield_generator", "Puts a dome over your base that destroys rockets, shells and bombs coming in. Uses power for each one it stops. Press O to see its bubble.",
 				"battery", "combustion_generator", "solar_panel");
-		add("radar_station", "Shows enemies within 96 blocks of it on your screen, so you see them coming.");
+		add("radar_station", "Shows enemies within 96 blocks of it on your screen, so you see them coming. Press O to see how far it reaches.");
 
 		// ----- Vehicles -----
 		add("jeep", "A fast four-seat car: W and S to drive, A and D to steer. Bullets barely scratch it; rockets and mines are what hurt it.",

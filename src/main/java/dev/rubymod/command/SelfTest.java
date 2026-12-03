@@ -1803,6 +1803,14 @@ public final class SelfTest {
 				Math.abs(lens.x - (camera.getX() + 0.9)) < 0.01 && Math.abs(lens.z - (camera.getZ() + 0.5)) < 0.01
 						&& dev.rubymod.game.BaseSecurity.facing(level.getBlockState(camera)).toYRot() == 270.0F);
 		level.setBlockAndUpdate(camera, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+		BlockPos shieldAt = inside.offset(0, 6, 2);
+		level.setBlockAndUpdate(shieldAt, ModBlocks.SHIELD_GENERATOR.defaultBlockState());
+		var shown = dev.rubymod.game.DefenseCoverage.scan(level, claim);
+		check("range view: the Shield Generator's bubble is in the base's ranges (" + shown.size() + " shown)", shown.stream().anyMatch(r ->
+				r.color() == dev.rubymod.game.DefenseCoverage.SHIELD && r.at().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(shieldAt)) < 0.01 && r.range() == 12));
+		check("range view: you see your own base's ranges, never a base you're only visiting",
+				dev.rubymod.game.DefenseCoverage.viewing(alpha) == claim && dev.rubymod.game.DefenseCoverage.viewing(bravo) != claim);
+		level.setBlockAndUpdate(shieldAt, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		alpha.setPos(alphaWas.x, alphaWas.y, alphaWas.z);
 		bravo.setPos(bravoWas.x, bravoWas.y, bravoWas.z);
 		check("pvp: players can hurt each other in Open War", runAs(Phase.WAR, () -> Rules.canHurt(alpha, bravo)));

@@ -12,10 +12,11 @@ import dev.rubymod.block.DefenseBlock;
 import dev.rubymod.block.DefenseBlockEntity;
 import dev.rubymod.industry.MachineBlockEntity;
 import dev.rubymod.industry.MachineKind;
+import dev.rubymod.net.MorePayloads;
+import dev.rubymod.net.Net;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -26,10 +27,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * "What does each defense cover?": hold a defense (a turret, Tesla Coil, air defense, sensor or Shield Generator) in
- * your own base, and every defense there shows its reach as a coloured outline only you can see. Red on the ground:
- * what turrets and Tesla Coils hit. Blue up in the air: what shoots down aircraft and missiles. Yellow: what sensors
- * notice. Pink: the Shield's dome. Your own base only, never anyone else's.
+ * "What does each defense cover?": press O (the range view), or hold a defense (a turret, Tesla Coil, air defense,
+ * sensor or Shield Generator) in your own base, and every defense there shows its reach, drawn on your screen only
+ * ({@code DefenseRangeView} on the client). Red rings on the ground: what turrets and Tesla Coils hit. Blue domes: what
+ * shoots down aircraft and missiles. Yellow rings: what sensors notice. Pink: the Shield's bubble. Your own base (or
+ * your squad's) only, never anyone else's.
  */
 public final class DefenseCoverage {
 	private DefenseCoverage() {
@@ -39,8 +41,6 @@ public final class DefenseCoverage {
 	public static final int AIR = 0x40A0FF;
 	public static final int SENSOR = 0xFFD040;
 	public static final int SHIELD = 0xFF4D88;
-	/** Rings bigger than this aren't drawn (they cover the whole base anyway): said in words instead. */
-	private static final double MAX_RING = 64;
 
 	/** One defense's reach: where, how far, and which kind of outline. */
 	public record Reach(Vec3 at, double range, int color, String name) {
@@ -103,94 +103,99 @@ public final class DefenseCoverage {
 		return out;
 	}
 
-	/** Twice a second: draw the outlines for anyone holding a defense in their own base (the words once a second). */
-	public static void tick(MinecraftServer server, boolean second) {
-		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-			if (!isDefense(p.getMainHandItem()) || p.isSpectator() || !(p.level() instanceof ServerLevel level)) {
-				continue;
-			}
-			SeasonData.Claim claim = Rules.baseAt(level, p.blockPosition());
-			if (claim == null || claim.destroyed || !claim.canUse(p.getUUID())) {
-				continue;
-			}
-			long now = server.getTickCount();
-			List<Reach> reach = CACHE.get(p.getUUID());
-			if (reach == null || now - CACHED_AT.getOrDefault(p.getUUID(), 0L) > 100) {
-				reach = scan(level, claim);
-				CACHE.put(p.getUUID(), reach);
-				CACHED_AT.put(p.getUUID(), now);
-			}
-			List<String> big = new ArrayList<>();
-			for (Reach r : reach) {
-				if (r.range() > MAX_RING) {
-					if (!big.contains(r.name())) {
-						big.add(r.name());
-					}
-					continue;
-				}
-				draw(level, p, r);
-			}
-			String legend = reach.isEmpty() ? "No defenses in this base yet: place one and its reach shows here."
-					: "Red: ground  |  Blue: air  |  Yellow: sensors  |  Pink: Shield" + (big.isEmpty() ? "" : "  |  " + String.join(", ", big) + ": your whole base");
-			if (second) {
-				p.sendSystemMessage(Component.literal(legend).withStyle(ChatFormatting.GRAY), true);
-			}
-			if (TOLD.add(p.getUUID())) {
-				p.sendSystemMessage(Component.literal("Holding a defense shows what your defenses cover (only you see it). Gaps are where attackers get in!")
-						.withStyle(ChatFormatting.AQUA));
-			}
-			if (!reach.isEmpty()) {
-				Goals.add(server, p.getUUID(), "coverage", 1);
-			}
-		}
-	}
+	/** Who has the range view switched on (the key: see it without holding anything). */
+	private static final Set<UUID> SHOWING = new HashSet<>();
+	/** Who we've sent ranges to and not yet told to hide them. */
+	private static final Set<UUID> SENT = new HashSet<>();
 
-	private static void draw(ServerLevel level, ServerPlayer p, Reach r) {
-		DustParticleOptions dust = new DustParticleOptions(r.color(), 2.0F);
-		int points = (int) Math.max(24, Math.min(140, r.range() * 2.4));
-		if (r.color() == SHIELD) {
-			// The dome: three rings up its side.
-			for (double lat : new double[] {0.0, 0.5, 0.85}) {
-				double ring = r.range() * Math.cos(lat);
-				double y = r.at().y + r.range() * Math.sin(lat);
-				circle(level, p, dust, r.at().x, y, r.at().z, ring, (int) Math.max(12, points * Math.cos(lat)), false);
-			}
+	/** The range view key: on (your base's ranges show wherever you are near it) or off. */
+	public static void toggle(ServerPlayer p, boolean on) {
+		if (!on) {
+			SHOWING.remove(p.getUUID());
+			p.sendOverlayMessage(Component.literal("Defense ranges hidden").withStyle(ChatFormatting.GRAY));
 			return;
 		}
-		boolean air = r.color() == AIR;
-		circle(level, p, dust, r.at().x, air ? r.at().y + 5 : r.at().y, r.at().z, r.range(), points, !air);
-	}
-
-	/** A ring of dust: on the ground (following it up and down), or flat in the air. */
-	private static void circle(ServerLevel level, ServerPlayer p, DustParticleOptions dust, double x, double y, double z, double radius, int points,
-			boolean ground) {
-		for (int i = 0; i < points; i++) {
-			double a = i * Math.PI * 2 / points;
-			double px = x + Math.cos(a) * radius;
-			double pz = z + Math.sin(a) * radius;
-			double py = y;
-			if (ground) {
-				py = surface(level, px, y, pz);
-			}
-			level.sendParticles(p, dust, true, false, px, py, pz, 1, 0, 0, 0, 0);
+		SHOWING.add(p.getUUID());
+		CACHED_AT.remove(p.getUUID());
+		SeasonData.Claim claim = viewing(p);
+		p.sendOverlayMessage(claim == null ? Component.literal("You need a base of your own (or your squad's) to see its defense ranges.").withStyle(ChatFormatting.YELLOW)
+				: Component.literal(LEGEND).withStyle(ChatFormatting.AQUA));
+		if (claim != null) {
+			Goals.add(p.level().getServer(), p.getUUID(), "coverage", 1);
 		}
 	}
 
-	/** The top of the ground near this height (so the ring hugs hills and dips). */
-	private static double surface(ServerLevel level, double x, double y, double z) {
-		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-		int bx = net.minecraft.util.Mth.floor(x);
-		int bz = net.minecraft.util.Mth.floor(z);
-		for (int dy = 4; dy >= -8; dy--) {
-			m.set(bx, (int) y + dy, bz);
-			if (level.getBlockState(m).isAir() && !level.getBlockState(m.below()).isAir()) {
-				return m.getY() + 0.2;
+	private static final String LEGEND = "Pink: Shield bubble  |  Blue: air defense  |  Red: turrets  |  Yellow: sensors";
+
+	/** Which base's ranges this player sees: the one they're standing in if it's theirs (or their squad's), else their own. */
+	public static SeasonData.Claim viewing(ServerPlayer p) {
+		SeasonData.Claim here = Rules.baseAt(p.level(), p.blockPosition());
+		if (here != null && !here.destroyed && here.canUse(p.getUUID())) {
+			return here;
+		}
+		SeasonData.Claim mine = SeasonData.get().claimOf(p.getUUID());
+		return mine != null && !mine.destroyed && Rules.dim(p.level()).equals(mine.dimension) ? mine : null;
+	}
+
+	/**
+	 * Twice a second: send the ranges to anyone with the range view on, or holding a defense in their own base (the words
+	 * once a second, while holding one). The client draws them (only that player sees them).
+	 */
+	public static void tick(MinecraftServer server, boolean second) {
+		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+			UUID id = p.getUUID();
+			SeasonData.Claim claim = null;
+			boolean holding = false;
+			if (!p.isSpectator() && p.level() instanceof ServerLevel) {
+				claim = viewing(p);
+				SeasonData.Claim here = Rules.baseAt(p.level(), p.blockPosition());
+				holding = claim != null && claim == here && isDefense(p.getMainHandItem());
+				if (!holding && !SHOWING.contains(id)) {
+					claim = null;
+				}
+			}
+			if (claim == null) {
+				if (SENT.remove(id)) {
+					Net.send(p, new MorePayloads.DefenseRanges(List.of()));
+				}
+				continue;
+			}
+			ServerLevel level = (ServerLevel) p.level();
+			long now = server.getTickCount();
+			List<Reach> reach = CACHE.get(id);
+			boolean fresh = reach == null || now - CACHED_AT.getOrDefault(id, -1000L) > 100;
+			if (fresh) {
+				reach = scan(level, claim);
+				CACHE.put(id, reach);
+				CACHED_AT.put(id, now);
+			}
+			if (fresh || second || SENT.add(id)) {
+				List<MorePayloads.DefenseRange> out = new ArrayList<>();
+				for (Reach r : reach) {
+					out.add(new MorePayloads.DefenseRange(r.at().x, r.at().y, r.at().z, (float) r.range(), r.color()));
+				}
+				Net.send(p, new MorePayloads.DefenseRanges(out));
+				SENT.add(id);
+			}
+			if (holding) {
+				if (second) {
+					p.sendSystemMessage(Component.literal(reach.isEmpty() ? "No defenses in this base yet: place one and its reach shows here." : LEGEND)
+							.withStyle(ChatFormatting.GRAY), true);
+				}
+				if (TOLD.add(id)) {
+					p.sendSystemMessage(Component.literal("Holding a defense shows what your defenses cover (only you see it). Gaps are where attackers get in! "
+							+ "Press O to keep them showing.").withStyle(ChatFormatting.AQUA));
+				}
+				if (!reach.isEmpty()) {
+					Goals.add(server, id, "coverage", 1);
+				}
 			}
 		}
-		return y;
 	}
 
 	public static void forget(UUID player) {
+		SHOWING.remove(player);
+		SENT.remove(player);
 		CACHE.remove(player);
 		CACHED_AT.remove(player);
 	}

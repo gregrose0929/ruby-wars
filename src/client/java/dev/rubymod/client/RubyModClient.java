@@ -66,6 +66,7 @@ public class RubyModClient implements ClientModInitializer {
 		KeyMapping mapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.map", InputConstants.KEY_K, CATEGORY));
 		KeyMapping researchKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.research", InputConstants.KEY_J, CATEGORY));
 		KeyMapping minimapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.minimap", InputConstants.KEY_U, CATEGORY));
+		KeyMapping rangesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.defense_ranges", InputConstants.KEY_O, CATEGORY));
 		KeyMapping manualKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.manual", InputConstants.KEY_Y, CATEGORY));
 		// The Ruby Wars menu: the map, guide, profile, manual, games and settings in one place (the squad screen's in there too).
 		KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.rubymod.menu", InputConstants.KEY_M, CATEGORY));
@@ -116,6 +117,9 @@ public class RubyModClient implements ClientModInitializer {
 			dev.rubymod.client.map.LookPanel.tick(client);
 			while (pingKey.consumeClick()) {
 				dev.rubymod.client.map.Pinger.ping(client);
+			}
+			while (rangesKey.consumeClick()) {
+				DefenseRangeView.toggle();
 			}
 			while (minimapKey.consumeClick()) {
 				dev.rubymod.client.map.Minimap.enabled = !dev.rubymod.client.map.Minimap.enabled;
@@ -251,6 +255,7 @@ public class RubyModClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.rubymod.client.gun.BulletHoles::render);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(dev.rubymod.client.map.ClaimBorders::render);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(AirWalls::render);
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(DefenseRangeView::render);
 		ClientPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.BulletHole.TYPE, (payload, context) ->
 				dev.rubymod.client.gun.BulletHoles.add(payload));
 		ClientPlayNetworking.registerGlobalReceiver(Payloads.ReloadState.TYPE, (payload, context) -> {
@@ -391,6 +396,7 @@ public class RubyModClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.LANDING_CRAFT, BoatRenderer::new);
 		EntityRendererRegistry.register(ModEntities.QUAD, LightVehicleRenderer::new);
 		DronePilot.register();
+		DefenseRangeView.register();
 		HeavyAAGunRenderer.registerLayer();
 		EntityRendererRegistry.register(ModEntities.HEAVY_AA_GUN, HeavyAAGunRenderer::new);
 		EntityRendererRegistry.register(ModEntities.RAILGUN, HeavyAAGunRenderer::railgun);
