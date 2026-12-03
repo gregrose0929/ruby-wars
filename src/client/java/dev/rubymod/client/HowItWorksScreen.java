@@ -82,6 +82,11 @@ public class HowItWorksScreen extends Screen {
 			ArmoryGuide.Entry g = ArmoryGuide.get("heart_upgrade");
 			return new Clip(f, new ItemStack(Items.NETHER_STAR), "Heart Upgrade", g == null ? "" : g.text());
 		}
+		if (f.id().equals("range_view")) {
+			return new Clip(f, new ItemStack(BuiltInRegistries.ITEM.getValue(RubyMod.id("shield_generator"))), "Defense Ranges",
+					"Press O to see how far your base's defenses reach (O again hides them). Pink: the Shield. Blue: air defense. Red: turrets. "
+							+ "Yellow: sensors. Only you see it.");
+		}
 		if (f.id().startsWith("blueprint_")) {
 			for (var d : dev.rubymod.industry.ReadyBlueprints.ALL) {
 				if (f.id().equals("blueprint_" + d.id())) {

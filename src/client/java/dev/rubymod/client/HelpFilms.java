@@ -318,7 +318,7 @@ final class HelpFilms {
 
 	/** Films whose stage is your base (defenses, traps, locks and the like only work in one). */
 	private static final Set<String> IN_BASE = Set.of("sentry_turret", "tesla_coil", "mortar", "missile_silo", "flak_cannon", "sam_site",
-			"point_defense", "missile_interceptor", "shield_generator", "radar_station", "landmine", "claymore", "at_mine", "holo_camo", "blast_door",
+			"point_defense", "missile_interceptor", "shield_generator", "range_view", "radar_station", "landmine", "claymore", "at_mine", "holo_camo", "blast_door",
 			"keycard_door", "keycard_reader", "security_camera", "laser_tripwire", "seismic_sensor", "alarm_block", "guard_contract",
 			"at_guard_contract", "ruby_drill", "blueprint", "armory", "heart_upgrade", "blueprint_watchtower", "blueprint_bunker",
 			"blueprint_gatehouse", "blueprint_wall_section");
@@ -1457,6 +1457,29 @@ final class HelpFilms {
 			wait(10);
 			incoming(0, 40, 0, 4);
 			wait(70);
+		});
+		// The range view (the O key): a base's defenses, then how far each one reaches.
+		film("range_view", sec, 1, at(15, 8, -11, 0, 2, 8), p -> {
+			owned(p, 0, 1, 8, "shield_generator", S);
+			owned(p, -2, 1, 8, "solar_panel", S);
+			put(p.level(), -8, 1, 4, block("sam_site").defaultBlockState());
+			put(p.level(), 8, 1, 10, block("radar_station").defaultBlockState());
+			put(p.level(), 5, 1, 1, block("sentry_turret").defaultBlockState());
+		}, () -> {
+			wait(30);
+			then(0, mc -> DefenseRangeView.toggle());
+			wait(70);
+			// Up high: the whole base, the bubble over the middle and the rings round it.
+			camera(at(0, 34, -30, 0, 0, 8));
+			wait(70);
+			// Inside the bubble, looking up: its grid overhead, the SAM's lines up in the sky.
+			camera(at(4, 2, 0, -1, 9, 10));
+			wait(60);
+			// Back out, and O again: they're gone.
+			camera(at(15, 8, -11, 0, 2, 8));
+			wait(25);
+			then(0, mc -> DefenseRangeView.toggle());
+			wait(35);
 		});
 		film("radar_station", "Early warning", 1, SIDE, p -> {
 		}, () -> {

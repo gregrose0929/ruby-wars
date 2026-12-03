@@ -4702,7 +4702,7 @@ public final class AutoTest {
 			}
 			case "howitworks" -> {
 				then(100, mc -> mc.gui.setScreen(new HowItWorksScreen()));
-				for (String id : new String[] {"jeep", "breaching_charge", "light_ammo", "security_camera", "heart_upgrade", "blueprint_watchtower"}) {
+				for (String id : new String[] {"jeep", "breaching_charge", "light_ammo", "security_camera", "range_view", "heart_upgrade", "blueprint_watchtower"}) {
 					then(10, mc -> {
 						if (mc.gui.screen() instanceof HowItWorksScreen s) {
 							s.pick(id);

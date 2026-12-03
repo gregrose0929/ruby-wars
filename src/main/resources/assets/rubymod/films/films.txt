@@ -128,3 +128,4 @@ door_panel 204 door_panel.mp4 Moving parts
 lift_platform 135 lift_platform.mp4 Moving parts
 remote_control 120 remote_control.mp4 Moving parts
 redstone_receiver 111 redstone_receiver.mp4 Moving parts
+range_view 290 range_view.mp4 Automatic
