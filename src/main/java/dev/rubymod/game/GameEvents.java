@@ -706,8 +706,8 @@ public final class GameEvents {
 	private static int riftErrors;
 	private static int convoyErrors;
 
-	/** Who was standing in a base last second (build phase: safe inside, fair game outside). */
-	private static final java.util.Map<java.util.UUID, Boolean> IN_BASE = new java.util.HashMap<>();
+	/** Where each player stood last second: 0 out between the bases, 1 in a base of theirs (safe), 2 visiting someone else's. */
+	private static final java.util.Map<java.util.UUID, Integer> IN_BASE = new java.util.HashMap<>();
 
 	private static void safeZoneNotice(ServerPlayer player) {
 		Phase phase = Rules.phase();
@@ -715,11 +715,15 @@ public final class GameEvents {
 			IN_BASE.remove(player.getUUID());
 			return;
 		}
-		boolean in = Rules.inBase(player);
-		Boolean was = IN_BASE.put(player.getUUID(), in);
-		if (was != null && was != in) {
-			player.sendOverlayMessage(in ? Component.literal("\u2714 In a base: nobody can hurt you here").withStyle(ChatFormatting.GREEN)
-					: Component.literal("\u2694 Outside the bases: players can fight you here!").withStyle(ChatFormatting.GOLD));
+		SeasonData.Claim claim = Rules.claimUnder(player);
+		int in = claim == null ? 0 : claim.canUse(player.getUUID()) ? 1 : 2;
+		Integer was = IN_BASE.put(player.getUUID(), in);
+		if (was != null && was.intValue() != in) {
+			player.sendOverlayMessage(switch (in) {
+				case 1 -> Component.literal("\u2714 In your base: nobody can hurt you here").withStyle(ChatFormatting.GREEN);
+				case 2 -> Component.literal("\u2694 Visiting " + claim.ownerName + "'s base: players can hurt you here!").withStyle(ChatFormatting.GOLD);
+				default -> Component.literal("\u2694 Outside the bases: players can fight you here!").withStyle(ChatFormatting.GOLD);
+			});
 		}
 	}
 

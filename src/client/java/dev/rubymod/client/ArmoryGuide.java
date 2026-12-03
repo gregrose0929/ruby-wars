@@ -209,8 +209,8 @@ public final class ArmoryGuide {
 				"keycard", "ruby_piston", "ruby_bearing");
 		add("keycard", "Right-click it in your base to make it your base's card. Whoever carries it can open your Keycard Doors and Readers.",
 				"keycard_door", "keycard_reader");
-		add("security_camera", "Watches part of your base. Look through it on a Monitor.", "monitor");
-		add("monitor", "Right-click to see what your Security Cameras see. Right-click again for the next camera, crouch to stop.", "security_camera");
+		add("security_camera", "Watches part of your base. Look through it on a Monitor. It looks out from the wall you put it on (on a ceiling: back towards where you stood).", "monitor");
+		add("monitor", "Right-click to see what your Security Cameras see. Move the mouse to look round, click again for the next camera, crouch to stop.", "security_camera");
 		add("laser_tripwire", "A beam that gives a redstone signal when an enemy walks through it.", "alarm_block", "ruby_piston");
 		add("seismic_sensor", "Feels digging and tunneling under your base, and warns you.", "tunnel_borer");
 		add("alarm_block", "Sounds when someone steps into your base who shouldn't be there.");

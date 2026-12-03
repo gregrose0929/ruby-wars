@@ -6499,8 +6499,16 @@ public final class AutoTest {
 			dev.rubymod.game.Claims.onHeartPlaced(level, p, heart);
 			log("security: claim {}", dev.rubymod.game.SeasonData.get().claimOf(p.getUUID()) != null);
 			level.setBlockAndUpdate(base.offset(2, 0, 2), dev.rubymod.registry.ModBlocks.MONITOR.defaultBlockState());
-			level.setBlockAndUpdate(base.offset(-6, 4, 10), dev.rubymod.registry.ModBlocks.SECURITY_CAMERA.defaultBlockState());
-			level.setBlockAndUpdate(base.offset(8, 3, -6), dev.rubymod.registry.ModBlocks.SECURITY_CAMERA.defaultBlockState());
+			// Three cameras round the yard, each looking in at it: on a west post, on an east post, and up on a north post.
+			var cam = dev.rubymod.registry.ModBlocks.SECURITY_CAMERA.defaultBlockState();
+			for (var post : new net.minecraft.core.BlockPos[] {base.offset(-7, 0, 4), base.offset(9, 0, 1), base.offset(1, 0, -7)}) {
+				for (int y = 0; y < 5; y++) {
+					level.setBlockAndUpdate(post.above(y), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+				}
+			}
+			level.setBlockAndUpdate(base.offset(-6, 4, 4), cam.setValue(dev.rubymod.block.SecurityCameraBlock.FACING, net.minecraft.core.Direction.EAST));
+			level.setBlockAndUpdate(base.offset(8, 3, 1), cam.setValue(dev.rubymod.block.SecurityCameraBlock.FACING, net.minecraft.core.Direction.WEST));
+			level.setBlockAndUpdate(base.offset(1, 4, -6), cam.setValue(dev.rubymod.block.SecurityCameraBlock.FACING, net.minecraft.core.Direction.SOUTH));
 			level.setBlockAndUpdate(base.offset(-3, 1, 4), dev.rubymod.registry.ModBlocks.LASER_TRIPWIRE.defaultBlockState()
 					.setValue(dev.rubymod.block.LaserTripwireBlock.FACING, net.minecraft.core.Direction.EAST));
 			var door = dev.rubymod.registry.ModBlocks.KEYCARD_DOOR.defaultBlockState();
@@ -6520,18 +6528,32 @@ public final class AutoTest {
 					p.level().getBlockState(p.blockPosition().offset(2, 0, 2)).getBlock());
 			dev.rubymod.game.BaseSecurity.watch(p, p.level(), p.blockPosition().offset(2, 0, 2));
 		}));
-		then(30, mc -> {
-			log("security: watching {} camera {}", DronePilot.flying(), mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition());
-			mc.player.setYRot(160);
-			mc.player.setXRot(25);
-		});
+		then(30, mc -> log("security: watching {} camera {} looking {} {}", DronePilot.flying(), mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition(),
+				Math.round(mc.player.getYRot()), Math.round(mc.player.getXRot())));
 		then(10, mc -> shot(mc, "security-2-camera1"));
+		// One click, one camera: a second "use" while the button's still down (Minecraft repeats it while held) does nothing.
+		then(5, mc -> {
+			DronePilot.useKey();
+			DronePilot.useKey();
+		});
+		then(20, mc -> log("security: next camera {} looking {} {}", mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition(),
+				Math.round(mc.player.getYRot()), Math.round(mc.player.getXRot())));
+		then(10, mc -> shot(mc, "security-3-camera2"));
+		float[] faced = new float[1];
 		then(5, mc -> DronePilot.useKey());
 		then(20, mc -> {
-			log("security: next camera {}", mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition());
-			mc.player.setYRot(-40);
+			faced[0] = mc.player.getYRot();
+			log("security: third camera {} looking {} {}", mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition(),
+					Math.round(mc.player.getYRot()), Math.round(mc.player.getXRot()));
+			// Try to look right round behind the camera: it stops at the edge of what it can see.
+			mc.player.setYRot(mc.player.getYRot() + 170);
 		});
-		then(10, mc -> shot(mc, "security-3-camera2"));
+		then(10, mc -> {
+			log("security: tried to turn 170 round, got {} (it stops at 75)", Math.round(net.minecraft.util.Mth.wrapDegrees(mc.player.getYRot() - faced[0])));
+			shot(mc, "security-4-camera3");
+		});
+		then(5, mc -> DronePilot.useKey());
+		then(20, mc -> log("security: back round to camera {}", mc.getCameraEntity() == null ? "none" : mc.getCameraEntity().blockPosition()));
 		then(5, mc -> mc.options.keyShift.setDown(true));
 		then(10, mc -> mc.options.keyShift.setDown(false));
 		then(20, mc -> log("security: stepped away: watching {}, camera is the player {}", DronePilot.flying(), mc.getCameraEntity() == mc.player));

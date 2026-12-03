@@ -1788,8 +1788,21 @@ public final class SelfTest {
 		bravo.setPos(base.getX() + 153.5, base.getY() + 1, base.getZ() + 0.5);
 		check("pvp: build phase: players can fight outside the bases", runAs(Phase.BUILD, () -> Rules.canHurt(alpha, bravo)));
 		bravo.setPos(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
-		check("pvp: build phase: nobody can be hurt inside a base", runAs(Phase.BUILD, () -> !Rules.canHurt(alpha, bravo)));
+		check("pvp: build phase: a visitor in someone else's base can be hurt there", runAs(Phase.BUILD, () -> Rules.canHurt(alpha, bravo)));
 		check("pvp: build phase: nobody can shoot out of a base", runAs(Phase.BUILD, () -> !Rules.canHurt(bravo, alpha)));
+		alpha.setPos(inside.getX() + 2.5, inside.getY(), inside.getZ() + 0.5);
+		check("pvp: build phase: the owner is safe in their own base, and can see off a visitor",
+				runAs(Phase.BUILD, () -> !Rules.canHurt(bravo, alpha) && Rules.canHurt(alpha, bravo)));
+		claim.trusted.add(bravo.getUUID().toString());
+		check("pvp: build phase: a friend the base trusts is safe in it", runAs(Phase.BUILD, () -> !Rules.canHurt(alpha, bravo)));
+		claim.trusted.remove(bravo.getUUID().toString());
+		BlockPos camera = inside.offset(0, 6, 0);
+		level.setBlockAndUpdate(camera, ModBlocks.SECURITY_CAMERA.defaultBlockState().setValue(dev.rubymod.block.SecurityCameraBlock.FACING, net.minecraft.core.Direction.EAST));
+		var lens = dev.rubymod.game.BaseSecurity.lens(level, camera);
+		check("security camera: the Monitor sees from just in front of the lens, the way the camera faces",
+				Math.abs(lens.x - (camera.getX() + 0.9)) < 0.01 && Math.abs(lens.z - (camera.getZ() + 0.5)) < 0.01
+						&& dev.rubymod.game.BaseSecurity.facing(level.getBlockState(camera)).toYRot() == 270.0F);
+		level.setBlockAndUpdate(camera, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		alpha.setPos(alphaWas.x, alphaWas.y, alphaWas.z);
 		bravo.setPos(bravoWas.x, bravoWas.y, bravoWas.z);
 		check("pvp: players can hurt each other in Open War", runAs(Phase.WAR, () -> Rules.canHurt(alpha, bravo)));

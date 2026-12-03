@@ -37,6 +37,15 @@ public final class DronePilot {
 	 * "uses" what's in your hand every few ticks, and the drone that just came home is in your hand: it'd launch again.)
 	 */
 	private static boolean swallowUse;
+	/** Watching cameras: right-click's down (one click, one camera: holding it doesn't flick through them). */
+	private static boolean useHeld;
+	/** The camera being watched: where its view is from, and which way it faces (its view stays within 75 degrees of that). */
+	private static net.minecraft.world.phys.Vec3 camAt;
+	private static float camYaw;
+	/** Which way you were looking before you sat down at the Monitor (you look that way again after). */
+	private static float lookYaw;
+	private static float lookPitch;
+	private static final float CAM_TURN = 75.0F;
 	/** Entity id -> when its glow ends (client ms). */
 	private static final Map<Integer, Long> GLOWING = new HashMap<>();
 
@@ -64,6 +73,14 @@ public final class DronePilot {
 			stop(mc);
 			return;
 		}
+		if (cam && droneId < 0 && mc.player != null) {
+			lookYaw = mc.player.getYRot();
+			lookPitch = mc.player.getXRot();
+		}
+		if (cam) {
+			useHeld = true; // the click on the Monitor that got you here
+			camAt = null;
+		}
 		camera = cam;
 		exitSent = false;
 		droneId = id;
@@ -74,6 +91,9 @@ public final class DronePilot {
 	static void stop(Minecraft mc) {
 		if (droneId >= 0) {
 			swallowUse = true;
+		}
+		if (droneId >= 0 && camera && mc.player != null) {
+			setLook(mc.player, lookYaw, lookPitch);
 		}
 		if (droneId >= 0 && mc.player != null) {
 			mc.setCameraEntity(mc.player);
@@ -96,6 +116,14 @@ public final class DronePilot {
 				swallowUse = false;
 			}
 			return false;
+		}
+		if (camera) {
+			// One click, one camera: Minecraft "uses" again every few ticks while it's held, which flicked past cameras.
+			if (!useHeld) {
+				recall = true;
+			}
+			useHeld = true;
+			return true;
 		}
 		recall = true;
 		return true;
@@ -135,6 +163,17 @@ public final class DronePilot {
 			mc.setCameraEntity(drone);
 		}
 		if (camera) {
+			if (!mc.options.keyUse.isDown()) {
+				useHeld = false;
+			}
+			// A camera we haven't looked through yet (just sat down, or switched): look the way it faces, a little down.
+			if (camAt == null || camAt.distanceToSqr(drone.position()) > 0.01) {
+				camAt = drone.position();
+				net.minecraft.world.level.block.state.BlockState there = mc.level.getBlockState(net.minecraft.core.BlockPos.containing(camAt));
+				camYaw = there.hasProperty(dev.rubymod.block.SecurityCameraBlock.FACING)
+						? there.getValue(dev.rubymod.block.SecurityCameraBlock.FACING).toYRot() : drone.getYRot();
+				setLook(mc.player, camYaw, dev.rubymod.game.BaseSecurity.CAMERA_PITCH);
+			}
 			// Watching cameras: right-click for the next one, crouch to step away.
 			if (keys.shift() && !exitSent) {
 				exitSent = true;
@@ -150,6 +189,30 @@ public final class DronePilot {
 		float up = (keys.jump() ? 1 : 0) - (keys.shift() ? 1 : 0);
 		ClientPlayNetworking.send(new MorePayloads.DroneInput(forward, strafe, up, mc.player.getYRot(), mc.player.getXRot(), recall));
 		recall = false;
+	}
+
+	/** Watching a camera: keep the view within the camera's sight (it can't see behind itself or into its own wall). */
+	public static void clampCameraLook(net.minecraft.world.entity.player.Player player) {
+		if (!flying() || !camera || camAt == null) {
+			return;
+		}
+		player.setYRot(clampYaw(player.getYRot()));
+		player.yRotO = clampYaw(player.yRotO);
+		player.setXRot(net.minecraft.util.Mth.clamp(player.getXRot(), -30.0F, 80.0F));
+		player.xRotO = net.minecraft.util.Mth.clamp(player.xRotO, -30.0F, 80.0F);
+	}
+
+	private static float clampYaw(float yaw) {
+		float off = net.minecraft.util.Mth.wrapDegrees(yaw - camYaw);
+		return yaw - off + net.minecraft.util.Mth.clamp(off, -CAM_TURN, CAM_TURN);
+	}
+
+	private static void setLook(net.minecraft.world.entity.player.Player player, float yaw, float pitch) {
+		player.setYRot(yaw);
+		player.yRotO = yaw;
+		player.setYHeadRot(yaw);
+		player.setXRot(pitch);
+		player.xRotO = pitch;
 	}
 
 	/** Should this entity glow for us (a drone spotted it)? */

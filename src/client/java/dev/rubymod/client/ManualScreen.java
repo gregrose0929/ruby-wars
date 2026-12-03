@@ -70,7 +70,7 @@ public class ManualScreen extends Screen {
 			new Page("The Season",
 					"Build until everyone's ready, then survive one Battle Day. You each have your own base: the last one standing wins (or the last team, "
 							+ "if the admin turns teams on for the season: same colour, same side).",
-					"Place your Ruby Heart to claim land: nobody else can build there, and you're safe inside it until Battle Day. Outside the bases you can fight.",
+					"Place your Ruby Heart to claim land: nobody else can build there, and you're safe inside it until Battle Day. Outside the bases you can fight, and a visitor in someone else's base can be hurt there.",
 					"Battle Day: Lockdown (bases still safe: last touches, get in position), Open War (PvP, bases open, Hearts can be worn down by anything: Breaching Charges hit hardest; you respawn at your Heart, and a supply drop every 15 minutes: told 30 seconds ahead, with a beam over the spot), "
 							+ "Sudden Death (Hearts shatter, the border closes on the final circle), Final Circle. The final circle is somewhere different each season: it's on your map (K) from Open War, and the top of the screen says if you're outside it.",
 					"Respawns: in Lockdown and Open War you come back at your Heart while it stands (the line under the timer says so). "
@@ -183,7 +183,7 @@ public class ManualScreen extends Screen {
 					"Supply Cache: a ring of chests full of Armory gear and rubies round a glass case. The case opens into a big chest 2 minutes later, and fresh supplies land 5 minutes in, so it's worth staying (or coming late). After 8 minutes it crumbles and what's left spills out.",
 					"Ruby Shrine: stand inside its ring of magenta carpet alone and a ruby goes into your bank every 5 seconds (everyone in it glows). Anyone else in it and it's contested. Whoever holds it longest gets 15 more (the banner shows who's ahead).",
 					"Ruby Meteor: comes down on the spot, full of ruby ore and blocks.",
-					"You can fight out there (only bases are safe in the build phase), and what you carry waits in your War Grave if you fall."),
+					"You can fight out there (in the build phase you're only safe in your own base), and what you carry waits in your War Grave if you fall."),
 			new Page("Gear",
 					"Backpacks hold 27 or 54 slots.",
 					"Recon Drones mark enemies for you. Paint Kits respray vehicles.",

@@ -1,7 +1,19 @@
 {
 	"variants": {
-		"": {
+		"facing=north": {
 			"model": "rubymod:block/security_camera"
+		},
+		"facing=east": {
+			"model": "rubymod:block/security_camera",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "rubymod:block/security_camera",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "rubymod:block/security_camera",
+			"y": 270
 		}
 	}
 }

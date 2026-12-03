@@ -300,7 +300,9 @@ def main():
             el([6.5, 9.5, 6], [9.5, 10, 11], "dark"),
         ],
         "display": {"gui": {"rotation": [30, 225, 0], "scale": [1.1, 1.1, 1.1]}}})
-    write(f"{S}/security_camera.json", {"variants": {"": {"model": "rubymod:block/security_camera"}}})
+    write(f"{S}/security_camera.json", {"variants": {  # the lens faces north in the model; the block faces the way it looks
+        f"facing={f}": ({"model": "rubymod:block/security_camera", "y": y} if y else {"model": "rubymod:block/security_camera"})
+        for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
     write(f"{I}/security_camera.json", {"model": {"type": "minecraft:model", "model": "rubymod:block/security_camera"}})
 
     # Seismic Sensor: a striped base plate, a dome, and an antenna.

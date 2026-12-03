@@ -80,7 +80,12 @@ public final class BaseSecurity {
 		List<BlockPos> cameras;
 		int index;
 		Display.ItemDisplay eye;
+		SeasonData.Claim claim;
+		BlockPos monitor;
 	}
+
+	/** How far the view starts tipped down from level (the mouse looks round from there). */
+	public static final float CAMERA_PITCH = 25.0F;
 
 	private static final Map<UUID, Watch> WATCHING = new HashMap<>();
 
@@ -103,6 +108,8 @@ public final class BaseSecurity {
 		stop(p);
 		Watch w = new Watch();
 		w.cameras = cameras;
+		w.claim = claim;
+		w.monitor = monitor.immutable();
 		Display.ItemDisplay eye = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.EVENT);
 		if (eye == null) {
 			return;
@@ -115,16 +122,30 @@ public final class BaseSecurity {
 		tell(p, w);
 	}
 
+	/** Where a camera's view is from (just in front of its lens) and which way it looks. */
+	public static Vec3 lens(ServerLevel level, BlockPos camera) {
+		net.minecraft.core.Direction facing = facing(level.getBlockState(camera));
+		return new Vec3(camera.getX() + 0.5 + facing.getStepX() * 0.4, camera.getY() + 0.48, camera.getZ() + 0.5 + facing.getStepZ() * 0.4);
+	}
+
+	public static net.minecraft.core.Direction facing(net.minecraft.world.level.block.state.BlockState state) {
+		return state.hasProperty(dev.rubymod.block.SecurityCameraBlock.FACING) ? state.getValue(dev.rubymod.block.SecurityCameraBlock.FACING)
+				: net.minecraft.core.Direction.NORTH;
+	}
+
 	private static void place(Watch w) {
 		BlockPos c = w.cameras.get(w.index);
-		w.eye.snapTo(c.getX() + 0.5, c.getY() + 0.2, c.getZ() + 0.5, 0, 0);
-		w.eye.teleportTo(c.getX() + 0.5, c.getY() + 0.2, c.getZ() + 0.5);
+		ServerLevel level = (ServerLevel) w.eye.level();
+		Vec3 at = lens(level, c);
+		float yaw = facing(level.getBlockState(c)).toYRot();
+		w.eye.snapTo(at.x, at.y, at.z, yaw, CAMERA_PITCH);
+		w.eye.teleportTo(at.x, at.y, at.z);
 	}
 
 	private static void tell(ServerPlayer p, Watch w) {
 		BlockPos c = w.cameras.get(w.index);
-		p.sendOverlayMessage(Component.literal("Camera " + (w.index + 1) + " of " + w.cameras.size() + "  •  " + c.getX() + ", " + c.getY() + ", " + c.getZ()
-				+ "  •  right-click: next camera, crouch: step away").withStyle(ChatFormatting.AQUA));
+		p.sendOverlayMessage(Component.literal("Camera " + (w.index + 1) + " of " + w.cameras.size() + " (" + c.getX() + ", " + c.getY() + ", " + c.getZ()
+				+ ")  •  click: next  •  crouch: stop").withStyle(ChatFormatting.AQUA));
 	}
 
 	/** The watcher's buttons: next camera, or step away. */
@@ -138,7 +159,17 @@ public final class BaseSecurity {
 			return;
 		}
 		if (next) {
-			w.index = (w.index + 1) % w.cameras.size();
+			// The cameras as they are now (put one up or lost one since you sat down?), on to the one after this one.
+			BlockPos was = w.cameras.get(w.index);
+			List<BlockPos> now = inClaim((ServerLevel) w.eye.level(), w.claim, DefenseBlock.Kind.CAMERA, w.monitor);
+			if (now.isEmpty()) {
+				stop(p);
+				p.sendOverlayMessage(Component.literal("No Security Cameras left in this base.").withStyle(ChatFormatting.YELLOW));
+				return;
+			}
+			int at = now.indexOf(was);
+			w.cameras = now;
+			w.index = at < 0 ? Math.min(w.index, now.size() - 1) : (at + 1) % now.size();
 			place(w);
 			tell(p, w);
 		}

@@ -181,16 +181,32 @@ public final class Rules {
 		if (phase().pvp()) {
 			return true;
 		}
-		// Build phase: fight anywhere outside the bases, but nobody can be hurt inside one (or shoot out of one).
+		// Build phase: fight anywhere outside the bases. You're safe in a base that's yours (or your squad's, or one that
+		// trusts you), but a visitor in someone else's base can be hurt there. Nobody can shoot out of a base.
 		if ((phase() == Phase.BUILD || phase() == Phase.LOBBY) && Hub.inRubyWarsWorld(a) && Hub.inRubyWarsWorld(v)) {
-			return !inBase(a) && !inBase(v);
+			if (safeInBase(v)) {
+				return false;
+			}
+			SeasonData.Claim from = claimUnder(a);
+			return from == null || from == claimUnder(v);
 		}
 		return false;
 	}
 
 	/** Standing on anyone's claimed land. */
 	public static boolean inBase(Player player) {
-		return SeasonData.get().claimAt(dim(player.level()), player.blockPosition()) != null;
+		return claimUnder(player) != null;
+	}
+
+	/** The claim this player is standing in (null: out between the bases). */
+	public static SeasonData.Claim claimUnder(Player player) {
+		return SeasonData.get().claimAt(dim(player.level()), player.blockPosition());
+	}
+
+	/** Standing in a base that's theirs (or their squad's, or one that trusts them): safe there in the build phase. */
+	public static boolean safeInBase(Player player) {
+		SeasonData.Claim claim = claimUnder(player);
+		return claim != null && claim.canUse(player.getUUID());
 	}
 
 	public static boolean isEliminated(UUID player) {
