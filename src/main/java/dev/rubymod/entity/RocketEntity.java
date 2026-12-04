@@ -104,6 +104,12 @@ public class RocketEntity extends ModProjectile {
 		return this;
 	}
 
+	/** Fired from this (a War Machine's gun): it never hits what fired it. */
+	public RocketEntity fromLauncher(Entity launcher) {
+		this.launchedFrom = launcher;
+		return this;
+	}
+
 	/** Set how much this round hurts vehicles and aircraft (see {@link dev.rubymod.game.Armor}). */
 	public RocketEntity withAntiArmor(float damage) {
 		this.antiArmor = damage;

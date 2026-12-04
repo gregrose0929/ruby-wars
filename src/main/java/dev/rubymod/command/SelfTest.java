@@ -1107,6 +1107,48 @@ public final class SelfTest {
 		return feeds;
 	}
 
+	/** War Machines: engines and weight set the speed, a hit knocks off the blocks nearest it, and losing the Helm wrecks it. */
+	private void warMachineChecks(ServerLevel level, BlockPos at) {
+		var lodestone = net.minecraft.world.level.block.Blocks.LODESTONE.defaultBlockState();
+		var stone = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+		java.util.List<int[]> where = new java.util.ArrayList<>();
+		java.util.List<net.minecraft.world.level.block.state.BlockState> what = new java.util.ArrayList<>();
+		where.add(new int[] {0, 0, 0});
+		what.add(lodestone);
+		where.add(new int[] {0, 0, -1});
+		what.add(net.minecraft.world.level.block.Blocks.BLAST_FURNACE.defaultBlockState());
+		for (int z = 1; z <= 5; z++) {
+			where.add(new int[] {0, 0, z});
+			what.add(stone);
+		}
+		var light = dev.rubymod.entity.WarMachineEntity.fromBlocks(level, where, what);
+		java.util.List<int[]> heavyWhere = new java.util.ArrayList<>(where);
+		java.util.List<net.minecraft.world.level.block.state.BlockState> heavyWhat = new java.util.ArrayList<>(what);
+		for (int x = -3; x <= 3; x++) {
+			for (int z = -3; z <= 3; z++) {
+				if (x != 0) {
+					heavyWhere.add(new int[] {x, 1, z});
+					heavyWhat.add(net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+				}
+			}
+		}
+		var heavy = dev.rubymod.entity.WarMachineEntity.fromBlocks(level, heavyWhere, heavyWhat);
+		check("war machines: heavy armor makes a machine slower than a light one with the same engine", heavy.topSpeed() < light.topSpeed() * 0.6F);
+		light.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+		level.addFreshEntity(light);
+		var antiArmor = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(ModDamage.ANTI_ARMOR);
+		int before = light.blockCount();
+		// A hit at the far end (yaw 0: the front is +z) knocks off the front block, and the Helm is fine.
+		light.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY() + 0.5,
+				at.getZ() + 6.5)), 20.0F);
+		check("war machines: a hit knocks off the block nearest it, and the rest keeps going",
+				light.blockCount() == before - 1 && light.hasHelm() && light.isAlive() && light.blockPlaces().stream().noneMatch(p -> p[2] == 5));
+		light.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY() + 0.5,
+				at.getZ() - 0.5)), 80.0F);
+		check("war machines: knock the Helm off and the machine is wrecked", !light.isAlive());
+		light.discard();
+	}
+
 	private void check(String name, boolean ok) {
 		if (ok) {
 			results.add("PASS " + name);
@@ -1795,6 +1837,7 @@ public final class SelfTest {
 				runAs(Phase.BUILD, () -> !Rules.canHurt(bravo, alpha) && Rules.canHurt(alpha, bravo)));
 		claim.trusted.add(bravo.getUUID().toString());
 		check("pvp: build phase: a friend the base trusts is safe in it", runAs(Phase.BUILD, () -> !Rules.canHurt(alpha, bravo)));
+		warMachineChecks(level, inside.offset(0, 30, 0));
 		claim.trusted.remove(bravo.getUUID().toString());
 		BlockPos camera = inside.offset(0, 6, 0);
 		level.setBlockAndUpdate(camera, ModBlocks.SECURITY_CAMERA.defaultBlockState().setValue(dev.rubymod.block.SecurityCameraBlock.FACING, net.minecraft.core.Direction.EAST));

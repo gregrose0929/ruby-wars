@@ -650,6 +650,109 @@ public final class AutoTest {
 	}
 
 	/** Every party game in turn (or just one: party:<id>). */	/** Every party game in turn (or just one: party:<id>). */
+	/** War Machines: build one round the Helm, then battle the bot machines (drive, fire, knock blocks off). */
+	private static void machineCheckScript() {
+		then(5, mc -> command(mc, "time set noon"));
+		partyMode("machines", false, () -> {
+			then(40, mc -> onServer(mc, server -> {
+				var p = me(server);
+				var level = p.level();
+				net.minecraft.core.BlockPos helm = null;
+				for (var pos : net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-6, -3, -6), p.blockPosition().offset(6, 3, 6))) {
+					if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.LODESTONE)) {
+						helm = pos.immutable();
+					}
+				}
+				log("machines: helm at {}", helm);
+				for (int x = -2; x <= 2; x++) {
+					for (int z = -3; z <= 3; z++) {
+						if (x != 0 || z != 0) {
+							level.setBlockAndUpdate(helm.offset(x, 0, z), (Math.abs(x) == 2 ? net.minecraft.world.level.block.Blocks.IRON_BLOCK
+									: net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState());
+						}
+					}
+				}
+				level.setBlockAndUpdate(helm.offset(-1, 1, -3), net.minecraft.world.level.block.Blocks.BLAST_FURNACE.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(1, 1, -3), net.minecraft.world.level.block.Blocks.BLAST_FURNACE.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(-1, 1, 3), net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(1, 1, 3), net.minecraft.world.level.block.Blocks.DISPENSER.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(0, 1, 3), net.minecraft.world.level.block.Blocks.DROPPER.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(-2, 1, 0), net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+				level.setBlockAndUpdate(helm.offset(2, 1, 0), net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+				p.teleportTo(level, helm.getX() + 6.5, helm.getY() + 4, helm.getZ() - 6.5, java.util.Set.of(), 45, 30, false);
+			}));
+			then(30, mc -> shot(mc, "machines-1-built"));
+			then(5, mc -> onServer(mc, server -> pg("machines").fastForward(4 * 60 * 20 - 1)));
+			then(60, mc -> {
+				log("machines battle: {} | riding {}", pg("machines").debugState(), mc.player.getVehicle());
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+			});
+			then(20, mc -> shot(mc, "machines-2-riding"));
+			then(5, mc -> mc.options.keyUp.setDown(true));
+			then(40, mc -> {
+				mc.options.keyUp.setDown(false);
+				log("machines: drove to {} (speed {})", mc.player.getVehicle() == null ? "none" : mc.player.getVehicle().blockPosition(),
+						mc.player.getVehicle() instanceof dev.rubymod.entity.WarMachineEntity w ? w.topSpeed() : 0);
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.VehicleFire());
+			});
+			then(3, mc -> onServer(mc, server -> log("machines: shells and rockets in the air after firing: {}",
+					server.getLevel(dev.rubymod.game.Duels.ARENA).getEntitiesOfClass(dev.rubymod.entity.RocketEntity.class, me(server).getBoundingBox().inflate(40)).size())));
+			then(3, mc -> shot(mc, "machines-3-fire"));
+			// Turn to face the bot and let it all fly for a few seconds.
+			then(5, mc -> onServer(mc, server -> {
+				var level = server.getLevel(dev.rubymod.game.Duels.ARENA);
+				for (var m : level.getEntitiesOfClass(dev.rubymod.entity.WarMachineEntity.class, me(server).getBoundingBox().inflate(150), m -> m.bot)) {
+					log("machines: bot {} has {} blocks, {} away", m.ownerName(), m.blockCount(), Math.round(m.distanceTo(me(server))));
+				}
+			}));
+			for (int i = 0; i < 6; i++) {
+				then(20, mc -> {
+					var bot = mc.level.getEntitiesOfClass(dev.rubymod.entity.WarMachineEntity.class, mc.player.getBoundingBox().inflate(150),
+							m -> m != mc.player.getVehicle()).stream().findFirst().orElse(null);
+					if (bot != null) {
+						var to = bot.position().subtract(mc.player.position());
+						mc.player.setYRot((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+						mc.player.setXRot(2);
+					}
+					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.VehicleFire());
+				});
+			}
+			then(30, mc -> onServer(mc, server -> {
+				var level = server.getLevel(dev.rubymod.game.Duels.ARENA);
+				for (var m : level.getEntitiesOfClass(dev.rubymod.entity.WarMachineEntity.class, me(server).getBoundingBox().inflate(150), m -> true)) {
+					log("machines: after the shooting, {} has {} blocks ({} / {})", m.ownerName(), m.blockCount(), Math.round(m.getHealth()), Math.round(m.getMaxHealth()));
+				}
+			}));
+			then(5, mc -> onServer(mc, server -> {
+				var level = server.getLevel(dev.rubymod.game.Duels.ARENA);
+				for (var m : level.getEntitiesOfClass(dev.rubymod.entity.WarMachineEntity.class, me(server).getBoundingBox().inflate(150), m -> m.bot)) {
+					int before = m.blockCount();
+					dev.rubymod.game.Armor.hit(level, m, null, me(server), 60.0F);
+					log("machines: hit bot {} with 60: blocks {} -> {}, health {}/{}", m.ownerName(), before, m.blockCount(), m.getHealth(), m.getMaxHealth());
+				}
+			}));
+			then(100, mc -> {
+				log("machines later: {}", pg("machines").debugState());
+				shot(mc, "machines-4-battle");
+			});
+			// Wreck the bots: the round is won.
+			then(5, mc -> onServer(mc, server -> {
+				var level = server.getLevel(dev.rubymod.game.Duels.ARENA);
+				for (var m : level.getEntitiesOfClass(dev.rubymod.entity.WarMachineEntity.class, me(server).getBoundingBox().inflate(150), m -> m.bot)) {
+					for (int i = 0; i < 40 && m.isAlive(); i++) {
+						dev.rubymod.game.Armor.hit(level, m, null, me(server), 200.0F);
+					}
+					log("machines: bot {} alive after a pounding: {}", m.ownerName(), m.isAlive());
+				}
+			}));
+			then(40, mc -> {
+				log("machines won: {}", pg("machines").debugState());
+				shot(mc, "machines-5-won");
+			});
+		});
+		then(40, mc -> mc.stop());
+	}
+
 	private static void partyScript(String only) {
 		then(0, mc -> {
 			command(mc, "time set noon");
@@ -4027,6 +4130,7 @@ public final class AutoTest {
 			case "features" -> featuresScript();
 			case "events" -> eventsScript();
 			case "building" -> buildingScript();
+			case "machinecheck" -> machineCheckScript();
 			case "gear" -> gearScript();
 			case "impact" -> impactScript();
 			case "follow" -> followScript();

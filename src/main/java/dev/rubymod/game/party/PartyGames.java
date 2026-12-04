@@ -27,6 +27,7 @@ public final class PartyGames {
 			new AirBattle(),
 			new SkyRace(),
 			new BuildBattle(),
+			new WarMachines(),
 			new CoasterWorkshop(),
 			new PartyBoard(),
 			new PieMystery(),

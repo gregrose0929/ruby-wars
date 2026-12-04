@@ -40,7 +40,7 @@ public class ManualScreen extends Screen {
 							+ "(the big red button resets it). Rounds keep going until you leave.",
 					"Gun Game: a new weapon every kill. Hide & Seek: turn into a block! Infection: don't get caught by the zombies.",
 					"Capture the Flag, Tank Battle and Air Battle: Red vs Blue. King of the Hill: hold the gold zone. Sky Race: jetpack, elytra and ice boat races.",
-					"Build Battle: build the theme, then vote. Ruby Rush: a quick battle royale on a mini island.",
+					"Build Battle: build the theme, then vote. War Machines: build your own war machine, then battle! Ruby Rush: a quick battle royale on a mini island.",
 					"Party Board: a board game with minigames. Pie Mystery: catch the secret Prankster. Coaster Workshop: build a roller coaster (see Coaster Park)."),
 			new Page("Co-op Horde",
 					"Build a base together and protect the Ruby Core in the middle from waves of monsters. You get 2 minutes to build first.",

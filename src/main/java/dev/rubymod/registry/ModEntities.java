@@ -87,6 +87,10 @@ public class ModEntities {
 	public static final EntityType<dev.rubymod.entity.LightVehicleEntity> QUAD = register("quad",
 			EntityType.Builder.<dev.rubymod.entity.LightVehicleEntity>of(dev.rubymod.entity.LightVehicleEntity::new, MobCategory.MISC).sized(1.3F, 1.0F)
 					.clientTrackingRange(10));
+	/** A War Machine (the War Machines party game): built from blocks; its size comes from them. */
+	public static final EntityType<dev.rubymod.entity.WarMachineEntity> WAR_MACHINE = register("war_machine",
+			EntityType.Builder.<dev.rubymod.entity.WarMachineEntity>of(dev.rubymod.entity.WarMachineEntity::new, MobCategory.MISC).sized(3.0F, 2.0F)
+					.clientTrackingRange(12).updateInterval(1));
 	public static final EntityType<dev.rubymod.entity.TunnelBorerEntity> TUNNEL_BORER = register("tunnel_borer",
 			EntityType.Builder.<dev.rubymod.entity.TunnelBorerEntity>of(dev.rubymod.entity.TunnelBorerEntity::new, MobCategory.MISC).sized(1.9F, 1.6F)
 					.clientTrackingRange(10));
@@ -126,6 +130,7 @@ public class ModEntities {
 		FabricDefaultAttributeRegistry.register(RECON_DRONE, dev.rubymod.entity.ReconDroneEntity.attributes());
 		FabricDefaultAttributeRegistry.register(SCOUT_DRONE, dev.rubymod.entity.ScoutDroneEntity.attributes());
 		FabricDefaultAttributeRegistry.register(TUNNEL_BORER, dev.rubymod.entity.TunnelBorerEntity.attributes());
+		FabricDefaultAttributeRegistry.register(WAR_MACHINE, dev.rubymod.entity.WarMachineEntity.attributes());
 		FabricDefaultAttributeRegistry.register(DIRT_BIKE, dev.rubymod.entity.LightVehicleEntity.bikeAttributes());
 		FabricDefaultAttributeRegistry.register(PATROL_BOAT, dev.rubymod.entity.BoatEntity.patrolAttributes());
 		FabricDefaultAttributeRegistry.register(GUNBOAT, dev.rubymod.entity.BoatEntity.gunboatAttributes());

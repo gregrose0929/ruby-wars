@@ -222,6 +222,7 @@ Defense, Support). Upgrades come from doing things, never from how long you play
 | **Air Battle** | `/play air` | Red vs Blue in jets and helicopters. |
 | **Sky Race** | `/play skyrace` | Race through rings by jetpack, elytra or ice boat. |
 | **Build Battle** | `/play build` | Everyone builds the same theme in 5 minutes, then votes. |
+| **War Machines** | `/play machines` | Build your own war machine in 4 minutes (engines, cannons, rocket pods, armor), then battle it out. Hits knock blocks off; the last machine running wins. Bots join if you're on your own. |
 | **Ruby Rush** | `/play rush` | A quick battle royale on a small island. |
 
 **Duels:** `/duel guns|vehicles|planes <player>` (or `/duel guns bot`) starts a 1v1 in its own
