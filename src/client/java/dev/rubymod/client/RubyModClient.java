@@ -393,6 +393,8 @@ public class RubyModClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.TUNNEL_BORER, BorerRenderer::new);
 		EntityRendererRegistry.register(ModEntities.WALKER_MECH, WalkerMechRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SUBMARINE, SubmarineRenderer::new);
+		EntityRendererRegistry.register(ModEntities.TITAN, TitanRenderer::new);
+		EntityRendererRegistry.register(ModEntities.TITAN_BOULDER, TitanRenderer.Boulder::new);
 		EntityRendererRegistry.register(ModEntities.DEPTH_CHARGE, ThrownItemRenderer::new);
 		EntityRendererRegistry.register(ModEntities.DIRT_BIKE, LightVehicleRenderer::new);
 		EntityRendererRegistry.register(ModEntities.PATROL_BOAT, BoatRenderer::new);

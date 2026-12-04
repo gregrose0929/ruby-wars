@@ -81,6 +81,13 @@ public class ModEntities {
 			EntityType.Builder.<dev.rubymod.entity.BoatEntity>of(dev.rubymod.entity.BoatEntity::new, MobCategory.MISC).sized(2.3F, 1.2F).clientTrackingRange(10));
 	public static final EntityType<dev.rubymod.entity.BoatEntity> LANDING_CRAFT = register("landing_craft",
 			EntityType.Builder.<dev.rubymod.entity.BoatEntity>of(dev.rubymod.entity.BoatEntity::new, MobCategory.MISC).sized(2.9F, 1.2F).clientTrackingRange(10));
+	/** The Stone Titan, a world event: a giant that walks the open land. */
+	public static final EntityType<dev.rubymod.entity.TitanEntity> TITAN = register("stone_titan",
+			EntityType.Builder.<dev.rubymod.entity.TitanEntity>of(dev.rubymod.entity.TitanEntity::new, MobCategory.MISC).sized(3.4F, 10.0F).fireImmune()
+					.clientTrackingRange(16).updateInterval(2));
+	public static final EntityType<dev.rubymod.entity.TitanBoulderEntity> TITAN_BOULDER = register("titan_boulder",
+			EntityType.Builder.<dev.rubymod.entity.TitanBoulderEntity>of(dev.rubymod.entity.TitanBoulderEntity::new, MobCategory.MISC).sized(1.0F, 1.0F)
+					.clientTrackingRange(10).updateInterval(1));
 	/** The Submarine: dives, fires torpedoes, pings sonar. */
 	public static final EntityType<dev.rubymod.entity.SubmarineEntity> SUBMARINE = register("submarine",
 			EntityType.Builder.<dev.rubymod.entity.SubmarineEntity>of(dev.rubymod.entity.SubmarineEntity::new, MobCategory.MISC).sized(1.8F, 1.6F)
@@ -148,6 +155,7 @@ public class ModEntities {
 		FabricDefaultAttributeRegistry.register(GUNBOAT, dev.rubymod.entity.BoatEntity.gunboatAttributes());
 		FabricDefaultAttributeRegistry.register(LANDING_CRAFT, dev.rubymod.entity.BoatEntity.landingAttributes());
 		FabricDefaultAttributeRegistry.register(SUBMARINE, dev.rubymod.entity.SubmarineEntity.attributes());
+		FabricDefaultAttributeRegistry.register(TITAN, dev.rubymod.entity.TitanEntity.attributes());
 		FabricDefaultAttributeRegistry.register(QUAD, dev.rubymod.entity.LightVehicleEntity.quadAttributes());
 		FabricDefaultAttributeRegistry.register(TARGET_DUMMY, net.minecraft.world.entity.decoration.ArmorStand.createAttributes());
 		FabricDefaultAttributeRegistry.register(FIGHTER_JET, AircraftEntity.attributes(AircraftType.FIGHTER));

@@ -60,7 +60,8 @@ public final class RubyWarsCommand {
 						}))
 						.then(Commands.literal("cache").executes(c -> worldEvent(c, dev.rubymod.game.WorldEvents.Kind.CACHE)))
 						.then(Commands.literal("shrine").executes(c -> worldEvent(c, dev.rubymod.game.WorldEvents.Kind.SHRINE)))
-						.then(Commands.literal("meteor").executes(c -> worldEvent(c, dev.rubymod.game.WorldEvents.Kind.METEOR))))
+						.then(Commands.literal("meteor").executes(c -> worldEvent(c, dev.rubymod.game.WorldEvents.Kind.METEOR)))
+						.then(Commands.literal("titan").executes(c -> worldEvent(c, dev.rubymod.game.WorldEvents.Kind.TITAN))))
 				.then(Commands.literal("research").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.argument("player", EntityArgument.player()).then(Commands.argument("points", IntegerArgumentType.integer(0))
 								.executes(c -> {

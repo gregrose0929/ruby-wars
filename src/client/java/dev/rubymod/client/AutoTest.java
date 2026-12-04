@@ -4302,6 +4302,7 @@ public final class AutoTest {
 			case "machinecheck" -> machineCheckScript();
 			case "mechcheck" -> mechCheckScript();
 			case "subcheck" -> subCheckScript();
+			case "titancheck" -> titanCheckScript();
 			case "gear" -> gearScript();
 			case "impact" -> impactScript();
 			case "follow" -> followScript();
@@ -10178,6 +10179,133 @@ public final class AutoTest {
 		then(10, mc -> clickBlock(mc, heartAt.offset(2, 0, -12)));
 		then(25, mc -> shot(mc, "build-constructor-repair"));
 		then(5, mc -> mc.player.closeContainer());
+	}
+
+	/** The Stone Titan: it rises, walks, rears up to stomp, throws a boulder, and falls (rubies shared out). */
+	private static void titanCheckScript() {
+		then(5, mc -> {
+			command(mc, "rubywars reset confirm");
+			command(mc, "rubywars start");
+			command(mc, "time set noon");
+			command(mc, "gamemode survival @a");
+		});
+		then(400, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var level = server.overworld();
+			var spot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition().offset(0, 0, 24));
+			String error = dev.rubymod.game.WorldEvents.begin(server, java.util.List.of(p), dev.rubymod.game.WorldEvents.Kind.TITAN, spot, 0);
+			log("titan: {} at {}", error == null ? "told" : error, spot.toShortString());
+			p.teleportTo(level, spot.getX() + 0.5, spot.getY() + 1, spot.getZ() - 22.5, java.util.Set.<net.minecraft.world.entity.Relative>of(), 0, -12, true);
+		}));
+		then(50, mc -> onServer(mc, server -> {
+			var t = dev.rubymod.game.WorldEvents.titanForTest(server.overworld());
+			log("titan: risen {}, health {} / {}", t != null && t.isAlive(), t == null ? -1 : t.getHealth(), t == null ? -1 : t.getMaxHealth());
+		}));
+		then(5, mc -> {
+			var t = nearestTitan(mc);
+			if (t != null) {
+				lookAt(mc, t.position().add(0, 5, 0));
+			}
+			shot(mc, "titan-1-risen");
+		});
+		then(120, mc -> {
+			var t = nearestTitan(mc);
+			if (t != null) {
+				lookAt(mc, t.position().add(0, 5, 0));
+				log("titan: walking, at {}, action {}", t.blockPosition().toShortString(), t.action());
+			}
+			shot(mc, "titan-2-walking");
+		});
+		// Up close: it rears up to stomp.
+		then(5, mc -> onServer(mc, server -> {
+			var t = dev.rubymod.game.WorldEvents.titanForTest(server.overworld());
+			var p = me(server);
+			if (t != null) {
+				var front = t.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, t.getYRot()).scale(5));
+				p.teleportTo(server.overworld(), front.x, t.getY() + 0.5, front.z, java.util.Set.<net.minecraft.world.entity.Relative>of(), t.getYRot() + 180, -40, true);
+			}
+		}));
+		then(14, mc -> {
+			var t = nearestTitan(mc);
+			if (t != null) {
+				log("titan: close by, action {}, windup {}", t.action(), t.windup());
+			}
+			shot(mc, "titan-3-stomp-windup");
+		});
+		then(30, mc -> log("titan: after the stomp, my health {}", mc.player.getHealth()));
+		// Further off: it raises an arm and throws a boulder.
+		then(5, mc -> onServer(mc, server -> {
+			var t = dev.rubymod.game.WorldEvents.titanForTest(server.overworld());
+			var p = me(server);
+			p.setHealth(p.getMaxHealth());
+			if (t != null) {
+				var off = t.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, t.getYRot() + 40).scale(18));
+				p.teleportTo(server.overworld(), off.x, t.getY() + 1, off.z, java.util.Set.<net.minecraft.world.entity.Relative>of(), 0, 0, true);
+			}
+		}));
+		then(5, mc -> {
+			var t = nearestTitan(mc);
+			if (t != null) {
+				lookAt(mc, t.position().add(0, 5, 0));
+			}
+		});
+		for (int i = 0; i < 12; i++) {
+			then(5, mc -> {
+				var t = nearestTitan(mc);
+				if (t != null && t.action() == 2 && t.windup() > 0.6F && !thrown) {
+					thrown = true;
+					lookAt(mc, t.position().add(0, 5, 0));
+					shot(mc, "titan-4-throw-windup");
+				}
+			});
+		}
+		then(12, mc -> {
+			var rock = closest(mc, e -> e instanceof dev.rubymod.entity.TitanBoulderEntity);
+			log("titan: a boulder in the air: {}", rock != null);
+			if (rock != null) {
+				lookAt(mc, rock.position());
+			}
+			shot(mc, "titan-5-boulder");
+		});
+		then(40, mc -> log("titan: after the boulder, my health {}", mc.player.getHealth()));
+		// Hit from behind (its core), then felled.
+		then(5, mc -> onServer(mc, server -> {
+			var t = dev.rubymod.game.WorldEvents.titanForTest(server.overworld());
+			var p = me(server);
+			if (t != null) {
+				var back = t.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, t.yBodyRot).scale(-9));
+				p.teleportTo(server.overworld(), back.x, t.getY() + 1, back.z, java.util.Set.<net.minecraft.world.entity.Relative>of(), t.yBodyRot, -20, true);
+				log("titan: bank before {}", dev.rubymod.industry.Grid.rubies(p.getUUID()));
+				t.hurtServer(server.overworld(), server.overworld().damageSources().playerAttack(p), 5000);
+			}
+		}));
+		then(10, mc -> {
+			var t = nearestTitan(mc);
+			if (t != null) {
+				lookAt(mc, t.position().add(0, 3, 0));
+			}
+			shot(mc, "titan-6-falling");
+		});
+		then(40, mc -> onServer(mc, server -> log("titan: event over {}, bank after {}", dev.rubymod.game.WorldEvents.kind() == null,
+				dev.rubymod.industry.Grid.rubies(me(server).getUUID()))));
+		then(10, mc -> shot(mc, "titan-7-after"));
+		then(20, mc -> mc.stop());
+	}
+
+	private static boolean thrown;
+
+	private static net.minecraft.world.entity.Entity closest(Minecraft mc, java.util.function.Predicate<net.minecraft.world.entity.Entity> which) {
+		net.minecraft.world.entity.Entity best = null;
+		for (var e : mc.level.entitiesForRendering()) {
+			if (e != mc.player && which.test(e) && (best == null || e.distanceToSqr(mc.player) < best.distanceToSqr(mc.player))) {
+				best = e;
+			}
+		}
+		return best;
+	}
+
+	private static dev.rubymod.entity.TitanEntity nearestTitan(Minecraft mc) {
+		return closest(mc, e -> e instanceof dev.rubymod.entity.TitanEntity) instanceof dev.rubymod.entity.TitanEntity t ? t : null;
 	}
 
 	/** World events: the Supply Cache told, opened and looked at; then the Ruby Shrine held. */

@@ -201,7 +201,8 @@ being ready for Battle Day.
 
 Night battles (the admin can switch them on) with searchlights, flares and night-vision
 goggles; sandstorms and blizzards over the desert and snow corners; and, while you build,
-world events (a Supply Cache that opens in waves, a Ruby Shrine to hold alone, a Ruby Meteor), marked by a
+world events (a Supply Cache that opens in waves, a Ruby Shrine to hold alone, a Ruby Meteor, and a **Stone
+Titan**: a giant that walks the open land and shares its rubies out by the damage each of you did), marked by a
 beacon's beam and told to everyone two minutes ahead, that draw everyone out to fight over them; **War Graves** that keep your
 gear where you fell; and a kill feed, hit markers and kill-cam.
 

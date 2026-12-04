@@ -102,6 +102,7 @@ public class Markers implements HudElement {
 			case 9 -> 0xFFE05AF0;    // world event: Ruby Shrine
 			case 10 -> 0xFFFF5050;   // world event: Ruby Meteor
 			case 11 -> 0xFFFF7A30;   // your Rangefinder target
+			case 12 -> 0xFFE0A040;   // world event: Stone Titan
 			default -> 0xFF6FB6FF;   // waypoint
 		};
 	}
@@ -130,6 +131,7 @@ public class Markers implements HudElement {
 			case 8 -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST);
 			case 9 -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.AMETHYST_CLUSTER);
 			case 11 -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TARGET);
+			case 12 -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHISELED_STONE_BRICKS);
 			case 10 -> net.minecraft.world.item.ItemStack.EMPTY; // drawn small by meteor() instead
 			default -> net.minecraft.world.item.ItemStack.EMPTY;
 		};

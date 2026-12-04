@@ -184,6 +184,7 @@ public class ManualScreen extends Screen {
 					"Supply Cache: a ring of chests full of Armory gear and rubies round a glass case. The case opens into a big chest 2 minutes later, and fresh supplies land 5 minutes in, so it's worth staying (or coming late). After 8 minutes it crumbles and what's left spills out.",
 					"Ruby Shrine: stand inside its ring of magenta carpet alone and a ruby goes into your bank every 5 seconds (everyone in it glows). Anyone else in it and it's contested. Whoever holds it longest gets 15 more (the banner shows who's ahead).",
 					"Ruby Meteor: comes down on the spot, full of ruby ore and blocks.",
+					"Stone Titan: a giant rises out of the ground and walks the open land (never near a base). Anyone can fight it, and when it falls its rubies go into everyone's bank by how much damage each did; whoever did the most gets a crate of Armory gear too. It rears up before it stomps (get clear of its feet) and raises an arm before it throws a boulder (sidestep it). The glowing ruby on its back is its weak spot. After 10 minutes it walks off. It leaves you alone in a base.",
 					"You can fight out there (in the build phase you're only safe in your own base), and what you carry waits in your War Grave if you fall."),
 			new Page("Gear",
 					"Backpacks hold 27 or 54 slots.",

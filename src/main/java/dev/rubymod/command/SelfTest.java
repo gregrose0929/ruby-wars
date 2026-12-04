@@ -2958,6 +2958,118 @@ public final class SelfTest {
 			check("events: the shrine's banner shows who's held it longest (" + board + ")", board.contains("0:11"));
 			check("events: whoever held the shrine longest gets 15 more when it ends (+" + (bank3 - bank2) + ")", bank3 - bank2 == 15
 					&& dev.rubymod.game.WorldEvents.kind() == null && !level.getBlockState(shrine.below()).is(Blocks.BEACON));
+			// Stone Titan: rises where it was told, has a weak spot, keeps clear of bases, leaves anyone in a base alone, and
+			// shares its rubies out by the damage each did.
+			{
+				var WE = new Object() {
+					void tick() {
+						dev.rubymod.game.WorldEvents.tickSecond(server, both);
+					}
+				};
+				BlockPos ground = surface(level, spot.offset(-40, 0, 0));
+				for (BlockPos q : BlockPos.betweenClosed(ground.offset(-10, -1, -10), ground.offset(10, 12, 10))) {
+					level.setBlockAndUpdate(q, q.getY() < ground.getY() ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
+				}
+				String risen = dev.rubymod.game.WorldEvents.begin(server, both, dev.rubymod.game.WorldEvents.Kind.TITAN, ground, 0);
+				WE.tick();
+				var titan = dev.rubymod.game.WorldEvents.titanForTest(level);
+				check("titan: a Stone Titan rises where it was told", risen == null && dev.rubymod.game.WorldEvents.isOpen() && titan != null && titan.isAlive()
+						&& dev.rubymod.game.WorldEvents.isTitan(titan.getUUID()) && !level.getBlockState(ground.below()).is(Blocks.BEACON));
+				if (titan != null) {
+					var antiArmor = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(ModDamage.ANTI_ARMOR);
+					titan.setYRot(0);
+					titan.yBodyRot = 0;
+					float h0 = titan.getHealth();
+					titan.setInvulnerableTime(0);
+					titan.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, titan.position().add(0, 5, 12)), 20.0F);
+					float front = h0 - titan.getHealth();
+					float h1 = titan.getHealth();
+					titan.setInvulnerableTime(0);
+					titan.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, titan.position().add(0, 5, -12)), 20.0F);
+					float back = h1 - titan.getHealth();
+					check("titan: a hit on the ruby core on its back hurts more than one on the front (" + front + " vs " + back + ")", front > 0 && back > front * 1.5F);
+					titan.setHealth(titan.getMaxHealth());
+					alpha.teleportTo(level, titan.getX(), titan.getY(), titan.getZ() + 5, java.util.Set.of(), 180, 0, true);
+					bravo.teleportTo(level, titan.getX() + 5, titan.getY(), titan.getZ(), java.util.Set.of(), 90, 0, true);
+					SeasonData.get().player(bravo.getUUID()).eliminated = false;
+					SeasonData.get().player(alpha.getUUID()).eliminated = false;
+					float hA = titan.getHealth();
+					titan.setInvulnerableTime(0);
+					boolean okA = titan.hurtServer(level, level.damageSources().playerAttack(alpha), 60.0F);
+					float hB = titan.getHealth();
+					titan.setInvulnerableTime(0);
+					boolean okB = titan.hurtServer(level, level.damageSources().playerAttack(bravo), 30.0F);
+					float byAlpha = titan.damageDone().getOrDefault(alpha.getUUID(), 0F);
+					float byBravo = titan.damageDone().getOrDefault(bravo.getUUID(), 0F);
+					check("titan: it keeps a tally of who did how much damage (" + byAlpha + ", " + byBravo + ")", byAlpha > byBravo && byBravo > 0);
+					check("titan: it goes for someone out in the open", titan.pickTarget(java.util.List.of(bravo)) == bravo);
+					var shares = dev.rubymod.game.WorldEvents.titanShares(java.util.Map.of(alpha.getUUID(), 60F, bravo.getUUID(), 30F));
+					check("titan: rubies are shared by damage done, with a prize for the most (" + shares + ")",
+							shares.get(alpha.getUUID()) > shares.get(bravo.getUUID()) + dev.rubymod.game.WorldEvents.TITAN_PRIZE && shares.get(bravo.getUUID()) >= 2);
+					long a0 = dev.rubymod.industry.Grid.rubies(alpha.getUUID());
+					long b0 = dev.rubymod.industry.Grid.rubies(bravo.getUUID());
+					titan.setInvulnerableTime(0);
+					titan.hurtServer(level, level.damageSources().playerAttack(alpha), 5000.0F);
+					WE.tick();
+					long a1 = dev.rubymod.industry.Grid.rubies(alpha.getUUID());
+					long b1 = dev.rubymod.industry.Grid.rubies(bravo.getUUID());
+					check("titan: when it falls, everyone who fought it gets rubies in the bank, the most for the most damage (+" + (a1 - a0) + ", +" + (b1 - b0) + ")",
+							dev.rubymod.game.WorldEvents.kind() == null && a1 - a0 > b1 - b0 && b1 - b0 >= 2);
+				}
+				// Its own moves (a Titan with no event: kept for the test).
+				var giant = dev.rubymod.registry.ModEntities.TITAN.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				giant.keep = true;
+				giant.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 0, 0);
+				giant.setUp(ground, 2);
+				level.addFreshEntity(giant);
+				var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				zombie.snapTo(ground.getX() + 4.5, ground.getY(), ground.getZ() + 0.5, 0, 0);
+				level.addFreshEntity(zombie);
+				float zh = zombie.getHealth();
+				check("titan: its stomp knocks back and hurts what's close", giant.stomp(level) >= 1 && zombie.getHealth() < zh);
+				zombie.discard();
+				var zombie2 = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				zombie2.snapTo(ground.getX() + 4.5, ground.getY(), ground.getZ() + 0.5, 0, 0);
+				level.addFreshEntity(zombie2);
+				float z2 = zombie2.getHealth();
+				var rock = giant.throwBoulder(level, zombie2);
+				rock.setPos(zombie2.getX(), zombie2.getY() + 0.5, zombie2.getZ());
+				int hit = rock.burst(level);
+				check("titan: a boulder bursts where it lands, hurting what's there but breaking no blocks (" + hit + " hit, " + z2 + " -> " + zombie2.getHealth() + ", "
+						+ level.getBlockState(zombie2.blockPosition().below()).getBlock() + ")", hit >= 1 && zombie2.getHealth() < z2
+						&& level.getBlockState(zombie2.blockPosition().below()).is(Blocks.GRASS_BLOCK));
+				zombie2.discard();
+				// Bases: it keeps well clear of them, and leaves alone anyone standing in one.
+				SeasonData.Claim near = new SeasonData.Claim();
+				near.owner = "00000000-0000-0000-0000-0000000071a2";
+				near.ownerName = "TitanTest";
+				near.dimension = Rules.dim(level);
+				BlockPos heart = surface(level, ground.offset(120, 0, 0));
+				near.x = heart.getX();
+				near.y = heart.getY();
+				near.z = heart.getZ();
+				near.hp = near.maxHp();
+				SeasonData.get().claims.put(near.owner, near);
+				if (near != null) {
+					check("titan: a spot just inside a base's margin isn't somewhere it walks", !giant.safe(level, near.x + near.radius() + 2, near.z)
+							&& !giant.safe(level, near.x, near.z));
+					BlockPos beside = surface(level, new BlockPos(near.x + near.radius() + dev.rubymod.entity.TitanEntity.BASE_MARGIN + 8, 0, near.z));
+					// Level ground round it (a different world every run).
+					for (BlockPos q : BlockPos.betweenClosed(beside.offset(-20, -1, -20), beside.offset(20, 12, 20))) {
+						level.setBlock(q, q.getY() < beside.getY() ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+					}
+					giant.snapTo(beside.getX() + 0.5, beside.getY(), beside.getZ() + 0.5, 0, 0);
+					giant.setHome(beside);
+					float way = giant.steer(level, 90); // straight at the base (west)
+					var ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0, way);
+					check("titan: walking towards a base, it turns aside and keeps clear (" + way + ")", !Float.isNaN(way) && Math.abs(net.minecraft.util.Mth.wrapDegrees(way - 90)) >= 30
+							&& giant.safe(level, giant.getX() + ahead.x * 15, giant.getZ() + ahead.z * 15));
+					alpha.teleportTo(level, near.x + 0.5, near.y + 1, near.z + 0.5, java.util.Set.of(), 0, 0, true);
+					check("titan: it leaves alone anyone standing in a base", giant.pickTarget(java.util.List.of(alpha)) == null);
+				}
+				SeasonData.get().claims.remove(near.owner);
+				giant.discard();
+			}
 			// Battle Day starting ends whatever's on.
 			dev.rubymod.game.WorldEvents.begin(server, both, dev.rubymod.game.WorldEvents.Kind.CACHE, spot, 0);
 			dev.rubymod.game.WorldEvents.tickSecond(server, both);
