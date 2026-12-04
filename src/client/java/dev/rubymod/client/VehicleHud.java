@@ -159,7 +159,7 @@ public class VehicleHud implements HudElement {
 			dev.rubymod.client.ui.Ui.bar(g, lx + 4, y0, 72, 7, 1, dev.rubymod.client.ui.Ui.GREEN);
 		}
 		String hint = VehicleHelp.show("vehicle:mech", mech.getId())
-				? "Click: minigun. Space: rockets. Walk into walls to punch. Heat builds: full heat freezes you. N: hide"
+				? "WASD: walk, look to turn. Click: minigun. Space: rockets. N: hide"
 				: mech.overheated() ? "Overheated! Crouch to jump out" : "Click: minigun. Space: rockets";
 		int hw = font.width(hint) + 14;
 		dev.rubymod.client.ui.Ui.panel(g, w / 2 - hw / 2, y0 - 38, hw, 18);

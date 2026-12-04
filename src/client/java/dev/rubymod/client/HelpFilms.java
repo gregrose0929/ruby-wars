@@ -1569,9 +1569,13 @@ final class HelpFilms {
 			wait(8);
 			// It strides up to the wall (the legs swing as it goes)...
 			drive(50, 0.1, 0, 0, 0, 0);
-			// ...punches a hole through it...
+			// ...punches a hole through it (stood right at it, whatever the walk managed)...
 			server(p -> {
 				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					MOVERS.removeIf(m -> m.entity == mech);
+					mech.snapTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 9.4, 0, 0);
+					mech.setYBodyRot(0);
+					mech.setYHeadRot(0);
 					mech.punch(p.level(), p);
 				}
 			});

@@ -132,7 +132,8 @@ villages, rivers to the sea, and ruins to explore.
   enemy base.
 - The **Walker Mech** (Armory, or an Assembler: 16 iron blocks and 4 ruby blocks): a
   five-block-tall walker with a minigun and a rocket pod that steps over low walls, stomps
-  enemies and punches through walls (not obsidian). Firing and punching build heat; at
+  enemies and punches through walls (not obsidian). WASD walks and it swings round to face
+  where you look; its guns hit whatever your crosshair is on. Firing and punching build heat; at
   full heat it freezes for five seconds. Rockets and hits on its back vents hurt it most.
 - The **Submarine** (Armory, "On water"): look down to dive, up to climb; you breathe the
   whole time. It fires torpedoes underwater, and its sonar ping makes everything in the water

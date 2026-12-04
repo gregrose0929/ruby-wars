@@ -1215,6 +1215,34 @@ public final class SelfTest {
 		check("walker mech: a footfall stomps a zombie next to it", stomped == 1 && zombie.getHealth() < zombieHealth);
 		zombie.discard();
 		stomper.discard();
+
+		// Aiming: the minigun hangs off to the side, but its rounds go where the pilot looks, into what they look at.
+		var gunner = make.get();
+		var target = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		target.snapTo(open.getX() + 2.5, open.getY(), open.getZ() + 7.5, 180, 0);
+		target.setNoAi(true);
+		level.addFreshEntity(target);
+		var eye = gunner.position().add(0, 4.47, 0.35);
+		var at = target.getBoundingBox().getCenter();
+		var to = at.subtract(eye);
+		float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+		float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
+		pilot.teleportTo(level, eye.x, eye.y - pilot.getEyeHeight(), eye.z, java.util.Set.of(), yaw, pitch, true);
+		var aim = gunner.crosshair(pilot);
+		check("walker mech: its crosshair is on the zombie the pilot looks at, not the ground behind it (" + aim + ")", aim.distanceTo(at) < 0.5);
+		float th = target.getHealth();
+		int fired = 0;
+		for (int i = 0; i < 5; i++) {
+			gunner.testReady();
+			fired += gunner.fireGun(pilot) ? 1 : 0;
+			for (int t = 0; t < 3; t++) {
+				dev.rubymod.game.CannonRounds.tick();
+			}
+		}
+		check("walker mech: minigun rounds from its side arm hit what the pilot aims at (" + fired + " fired, " + (th - target.getHealth()) + " damage)",
+				fired == 5 && th - target.getHealth() >= 12);
+		target.discard();
+		gunner.discard();
 	}
 
 	/**

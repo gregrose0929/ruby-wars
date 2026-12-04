@@ -4301,6 +4301,8 @@ public final class AutoTest {
 			case "building" -> buildingScript();
 			case "machinecheck" -> machineCheckScript();
 			case "mechcheck" -> mechCheckScript();
+			case "mechpilot" -> mechPilotScript();
+			case "mechlook" -> mechLookScript();
 			case "subcheck" -> subCheckScript();
 			case "titancheck" -> titanCheckScript();
 			case "gear" -> gearScript();
@@ -10179,6 +10181,183 @@ public final class AutoTest {
 		then(10, mc -> clickBlock(mc, heartAt.offset(2, 0, -12)));
 		then(25, mc -> shot(mc, "build-constructor-repair"));
 		then(5, mc -> mc.player.closeContainer());
+	}
+
+	/** The Walker Mech from outside: front, three-quarter and side views, parked and mid-stride. */
+	private static void mechLookScript() {
+		then(5, mc -> {
+			command(mc, "time set noon");
+			command(mc, "gamemode creative @a");
+			command(mc, "execute as @p at @s run tp @s ~ ~ ~ 0 0");
+		});
+		then(200, mc -> {
+			command(mc, "execute as @p at @s run fill ~-12 ~ ~-4 ~12 ~10 ~30 minecraft:air");
+			command(mc, "execute as @p at @s run fill ~-12 ~-1 ~-4 ~12 ~-1 ~30 minecraft:grass_block");
+		});
+		then(20, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var m = dev.rubymod.registry.ModEntities.WALKER_MECH.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			m.snapTo(p.getX(), p.getY(), p.getZ() + 10, 0, 0);
+			p.level().addFreshEntity(m);
+			lookMech = m;
+		}));
+		// Front three-quarter, front, side, back three-quarter.
+		double[][] views = {{-5, 2, 17}, {0, 1.5, 19}, {8, 1.5, 10}, {-6, 3, 4}};
+		for (int i = 0; i < views.length; i++) {
+			double[] v = views[i];
+			int n = i + 1;
+			then(30, mc -> onServer(mc, server -> {
+				var p = me(server);
+				var m = lookMech;
+				p.teleportTo(p.level(), m.getX() + v[0], m.getY() + v[1], m.getZ() + v[2] - 10 + 0, java.util.Set.of(), 0, 0, true);
+			}));
+			then(15, mc -> {
+				if (lookMech != null) {
+					lookAt(mc, lookMech.position().add(0, 2.6, 0));
+				}
+			});
+			then(10, mc -> shot(mc, "mechlook-" + n));
+		}
+		// Mid-stride: it walks along (moved a little every tick), seen from the side.
+		then(5, mc -> onServer(mc, server -> me(server).teleportTo(server.overworld(), lookMech.getX() + 9, lookMech.getY() + 1.5, lookMech.getZ() + 3,
+				java.util.Set.of(), 90, 0, true)));
+		for (int t = 0; t < 40; t++) {
+			int k = t;
+			then(1, mc -> {
+				onServer(mc, server -> lookMech.setPos(lookMech.getX(), lookMech.getY(), lookMech.getZ() + 0.11));
+				if (k == 22 || k == 33) {
+					lookAt(mc, lookMech.position().add(0, 2.6, 0));
+					shot(mc, "mechlook-walk-" + k);
+				}
+			});
+		}
+		then(10, mc -> {
+			mc.stop();
+		});
+	}
+
+	private static dev.rubymod.entity.WalkerMechEntity lookMech;
+
+	/** The Walker Mech as its pilot sees it: first person, real keys (click, Space, W into a wall), at real targets. */
+	private static void mechPilotScript() {
+		then(5, mc -> {
+			command(mc, "time set noon");
+			command(mc, "difficulty easy");
+			command(mc, "gamemode survival @a");
+			command(mc, "execute as @p at @s run tp @s ~ ~ ~ 0 0");
+		});
+		then(200, mc -> {
+			command(mc, "execute as @p at @s run fill ~-8 ~ ~-4 ~8 ~8 ~34 minecraft:air");
+			command(mc, "execute as @p at @s run fill ~-8 ~-1 ~-4 ~8 ~-1 ~34 minecraft:grass_block");
+			command(mc, "execute as @p at @s run fill ~-3 ~ ~30 ~3 ~5 ~31 minecraft:stone_bricks");
+		});
+		then(20, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var m = dev.rubymod.registry.ModEntities.WALKER_MECH.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			m.snapTo(p.getX(), p.getY(), p.getZ() + 3, 0, 0);
+			p.level().addFreshEntity(m);
+			log("mechpilot: rode it: {}", p.startRiding(m));
+			for (int i = 0; i < 3; i++) {
+				var z = net.minecraft.world.entity.EntityTypes.PIG.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				z.snapTo(p.getX() - 2 + i * 2, p.getY(), p.getZ() + 18, 180, 0);
+				z.setNoAi(true);
+				p.level().addFreshEntity(z);
+			}
+		}));
+		then(200, mc -> {
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.player.setYRot(0);
+			mc.player.setXRot(8);
+		});
+		then(20, mc -> {
+			var cam = mc.gameRenderer.mainCamera().position();
+			var v = mc.player.getVehicle();
+			log("mechpilot: camera {} feet {} eye-above-feet {}", cam, v == null ? null : v.position(), v == null ? -1 : cam.y - v.getY());
+			shot(mc, "mechpilot-1-first-person");
+		});
+		then(2, mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		then(10, mc -> shot(mc, "mechpilot-2-third-person"));
+		then(2, mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		then(5, mc -> {
+			var z = closest(mc, e -> e instanceof net.minecraft.world.entity.animal.pig.Pig);
+			if (z != null) {
+				lookAt(mc, z.position().add(0, 1, 0));
+			}
+			log("mechpilot: aiming at a pig {} (health {}), crosshair hits {}", z != null, z == null ? -1 : ((net.minecraft.world.entity.LivingEntity) z).getHealth(),
+					mc.hitResult == null ? null : mc.hitResult.getType() + (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult eh ? " " + eh.getEntity().getType() : ""));
+		});
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			if (p.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w) {
+				log("mechpilot: one round: fired {}", w.fireGun(p));
+			}
+		}));
+		then(5, mc -> onServer(mc, server -> log("mechpilot: after one round, pigs (left to right) {}",
+				me(server).level().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, me(server).getBoundingBox().inflate(40)).stream()
+						.sorted(java.util.Comparator.comparingDouble(e -> e.getX())).map(e -> e.getX() + ": " + e.getHealth()).toList())));
+		then(1, mc -> mc.options.keyAttack.setDown(true));
+		then(10, mc -> shot(mc, "mechpilot-3-firing"));
+		then(1, mc -> onServer(mc, server -> {
+			var p = me(server);
+			if (p.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w) {
+				var pig = p.level().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, p.getBoundingBox().inflate(40));
+				log("mechpilot: server crosshair {} muzzle {} eye {} look {} pigs {}", w.crosshair(p), w.gunMuzzle(), p.getEyePosition(), p.getLookAngle(),
+						pig.stream().map(e -> e.position() + " box " + e.getBoundingBox() + " clip " + e.getBoundingBox().inflate(0.3).clip(p.getEyePosition(), p.getEyePosition().add(p.getLookAngle().scale(40))).isPresent() + " pickable " + e.isPickable()).toList());
+			}
+		}));
+		then(30, mc -> {
+			mc.options.keyAttack.setDown(false);
+			onServer(mc, server -> log("mechpilot: server side, released: heat {}, firing {}, pigs {}",
+					me(server).getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w ? w.heat() : -1,
+					me(server).getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w2 && w2.firing(),
+					me(server).level().getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, me(server).getBoundingBox().inflate(40)).stream()
+							.map(e -> e.getHealth()).toList()));
+			var z = closest(mc, e -> e instanceof net.minecraft.world.entity.animal.pig.Pig);
+			log("mechpilot: after 2 s of fire: nearest pig health {}, heat {}", z == null ? -1 : ((net.minecraft.world.entity.LivingEntity) z).getHealth(),
+					mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w ? w.heat() : -1);
+		});
+		then(5, mc -> mc.options.keyJump.setDown(true));
+		then(3, mc -> mc.options.keyJump.setDown(false));
+		then(6, mc -> shot(mc, "mechpilot-4-rockets"));
+		then(30, mc -> {
+			log("mechpilot: after Space: pod reload {}, heat {}, pigs left {}",
+					mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w ? w.podReload() : -1,
+					mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w2 ? w2.heat() : -1,
+					mc.level.getEntitiesOfClass(net.minecraft.world.entity.animal.pig.Pig.class, mc.player.getBoundingBox().inflate(40)).size());
+		});
+		// Turning on the spot, then walking into the wall.
+		then(2, mc -> mc.options.keyRight.setDown(true));
+		then(20, mc -> {
+			mc.options.keyRight.setDown(false);
+			log("mechpilot: turned right for 1 s: mech yaw {}", mc.player.getVehicle() == null ? 0 : mc.player.getVehicle().getYRot());
+		});
+		then(2, mc -> mc.options.keyLeft.setDown(true));
+		then(20, mc -> mc.options.keyLeft.setDown(false));
+		then(5, mc -> {
+			mc.player.setYRot(mc.player.getVehicle() == null ? 0 : mc.player.getVehicle().getYRot());
+			mc.player.setXRot(10);
+			mc.options.keyUp.setDown(true);
+		});
+		then(40, mc -> {
+			var v = mc.player.getVehicle();
+			log("mechpilot: walking 2 s: at {}", v == null ? null : v.position());
+			shot(mc, "mechpilot-5-walking");
+		});
+		then(100, mc -> {
+			var v = mc.player.getVehicle();
+			log("mechpilot: walking 7 s: at {}", v == null ? null : v.position());
+			shot(mc, "mechpilot-6-at-wall");
+			mc.options.keyUp.setDown(false);
+		});
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			int left = 0;
+			for (var pos : net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-8, -6, -8), p.blockPosition().offset(8, 6, 12))) {
+				left += p.level().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.STONE_BRICKS) ? 1 : 0;
+			}
+			log("mechpilot: stone bricks left near it: {} of 84", left);
+		}));
+		then(20, mc -> mc.stop());
 	}
 
 	/** The Stone Titan: it rises, walks, rears up to stomp, throws a boulder, and falls (rubies shared out). */

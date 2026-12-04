@@ -59,6 +59,8 @@ public class WalkerMechEntity extends VehicleEntity {
 	private static final EntityDataAccessor<Float> TORSO = SynchedEntityData.defineId(WalkerMechEntity.class, EntityDataSerializers.FLOAT);
 	private static final EntityDataAccessor<Integer> POD_RELOAD = SynchedEntityData.defineId(WalkerMechEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> PUNCHED = SynchedEntityData.defineId(WalkerMechEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Float> AIM_PITCH = SynchedEntityData.defineId(WalkerMechEntity.class, EntityDataSerializers.FLOAT);
+	private static final EntityDataAccessor<Integer> FIRING = SynchedEntityData.defineId(WalkerMechEntity.class, EntityDataSerializers.INT);
 
 	public static final float MAX_HEAT = 100.0F;
 	/** Ticks it stands frozen after overheating. */
@@ -75,7 +77,28 @@ public class WalkerMechEntity extends VehicleEntity {
 	/** The toughest block its fists break (iron blocks yes; obsidian, netherite and the like no). */
 	public static final float PUNCH_HARDNESS = 6.0F;
 	/** Blocks walked between footfalls. */
-	private static final double STEP = 1.7;
+	public static final double STEP = 1.7;
+	/** Degrees a tick the legs swing round to face where the pilot looks, and the upper body after them. */
+	public static final float LEG_TURN = 3.0F;
+	public static final float TORSO_TURN = 9.0F;
+	/** How far the upper body twists from the legs. */
+	public static final float TORSO_TWIST = 70.0F;
+	/** Where the gun arm and the rocket pod hinge (they tilt up and down with the pilot's aim). */
+	public static final Vec3 GUN_SHOULDER = new Vec3(-1.45, 4.2, 0.0);
+	public static final Vec3 POD_SHOULDER = new Vec3(1.55, 4.45, -0.1);
+	/** The minigun's muzzle and the rocket pod's face, with the arms level. */
+	private static final Vec3 GUN_TIP = new Vec3(-1.45, 3.6, 2.6);
+	private static final Vec3 POD_FACE = new Vec3(1.55, 4.45, 1.0);
+	/** How far the arms tilt up and down. */
+	public static final float AIM_UP = -35.0F;
+	public static final float AIM_DOWN = 30.0F;
+
+	/** Client side: the minigun's barrels spinning, and how much it's striding (0 standing, 1 walking). */
+	public float barrelSpin;
+	public float barrelSpinO;
+	private float spinSpeed;
+	public float gait;
+	public float gaitO;
 
 	private int gunCooldown;
 	private int punchCooldown;
@@ -109,7 +132,7 @@ public class WalkerMechEntity extends VehicleEntity {
 				.add(Attributes.STEP_HEIGHT, 2.1)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 				.add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1.0)
-				.add(Attributes.CAMERA_DISTANCE, 13.0);
+				.add(Attributes.CAMERA_DISTANCE, 9.0);
 	}
 
 	@Override
@@ -120,6 +143,18 @@ public class WalkerMechEntity extends VehicleEntity {
 		builder.define(TORSO, 0.0F);
 		builder.define(POD_RELOAD, 0);
 		builder.define(PUNCHED, -100);
+		builder.define(AIM_PITCH, 0.0F);
+		builder.define(FIRING, 0);
+	}
+
+	/** How far the arms tilt (negative: up), following the pilot's aim. */
+	public float aimPitch() {
+		return entityData.get(AIM_PITCH);
+	}
+
+	/** Is the minigun firing now (its barrels spin)? */
+	public boolean firing() {
+		return entityData.get(FIRING) > 0;
 	}
 
 	/** Heat, 0 to {@link #MAX_HEAT}. */
@@ -180,26 +215,28 @@ public class WalkerMechEntity extends VehicleEntity {
 	protected InteractionResult mobInteract(Player player, InteractionHand hand) {
 		InteractionResult r = super.mobInteract(player, hand);
 		if (r.consumesAction() && player instanceof ServerPlayer sp && hasPassenger(sp)) {
-			sp.sendSystemMessage(Component.literal("Walker Mech: W/S walk, A/D turn. Click: minigun. Space: rocket salvo. Walk into a wall to punch through it. "
-					+ "Watch the heat: at full heat it freezes for five seconds.").withStyle(ChatFormatting.GOLD));
+			sp.sendSystemMessage(Component.literal("Walker Mech: W/A/S/D walk, and it turns to face where you look. Click: minigun. Space: rocket salvo. "
+					+ "Walk into a wall to punch through it. Watch the heat: at full heat it freezes for five seconds.").withStyle(ChatFormatting.GOLD));
 		}
 		return r;
 	}
 
-	/** The pilot sits in the cockpit, in the middle of the hull. */
+	/** The pilot sits in the cockpit at the top, looking out of its window (eyes about four and a half blocks up). */
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-		return new Vec3(0, 2.9, 0.2).yRot((float) Math.toRadians(-getYRot()));
+		return new Vec3(0, 3.45, 0.35).yRot((float) Math.toRadians(-torsoYaw()));
 	}
 
-	// ----- Walking: heavy legs, slow turns -----
+	// ----- Walking: W/A/S/D like on foot; the legs swing round (slowly) to face where the pilot looks -----
 
 	@Override
 	protected Vec3 getRiddenInput(Player controller, Vec3 selfInput) {
 		if (overheated()) {
 			return Vec3.ZERO;
 		}
-		return new Vec3(0, 0, controller.zza > 0 ? 1 : controller.zza < 0 ? -0.6 : 0);
+		double forward = controller.zza > 0 ? 1 : controller.zza < 0 ? -0.6 : 0;
+		double side = Mth.clamp(controller.xxa, -1, 1) * 0.6;
+		return new Vec3(side, 0, forward);
 	}
 
 	@Override
@@ -212,7 +249,7 @@ public class WalkerMechEntity extends VehicleEntity {
 		if (overheated()) {
 			return;
 		}
-		float yaw = getYRot() - Mth.clamp(controller.xxa, -1, 1) * 2.2F;
+		float yaw = getYRot() + Mth.clamp(Mth.wrapDegrees(controller.getYRot() - getYRot()), -LEG_TURN, LEG_TURN);
 		setYRot(yaw);
 		yBodyRot = yaw;
 		yHeadRot = yaw;
@@ -225,13 +262,27 @@ public class WalkerMechEntity extends VehicleEntity {
 		super.tick();
 		strideO = stride;
 		if (!(level() instanceof ServerLevel level)) {
-			stride += Math.sqrt((getX() - xo) * (getX() - xo) + (getZ() - zo) * (getZ() - zo));
+			double step = Math.sqrt((getX() - xo) * (getX() - xo) + (getZ() - zo) * (getZ() - zo));
+			stride += step;
+			gaitO = gait;
+			gait += ((float) Math.min(1.0, step / 0.08) - gait) * 0.25F;
+			barrelSpinO = barrelSpin;
+			spinSpeed += ((firing() ? 50.0F : 0.0F) - spinSpeed) * 0.2F;
+			barrelSpin += spinSpeed;
 			return;
 		}
 		ServerPlayer pilot = pilot();
 		if (gunCooldown > 0) {
 			gunCooldown--;
 		}
+		int firing = entityData.get(FIRING);
+		if (firing > 0) {
+			entityData.set(FIRING, firing - 1);
+		}
+		// The arms tilt after the pilot's aim.
+		float pitch = aimPitch();
+		float wantPitch = pilot != null && !overheated() ? Mth.clamp(pilot.getXRot(), AIM_UP, AIM_DOWN) : 0;
+		entityData.set(AIM_PITCH, pitch + Mth.clamp(wantPitch - pitch, -6.0F, 6.0F));
 		if (punchCooldown > 0) {
 			punchCooldown--;
 		}
@@ -245,9 +296,9 @@ public class WalkerMechEntity extends VehicleEntity {
 			torso = getYRot();
 		}
 		float want = pilot != null && !overheated() ? pilot.getYHeadRot() : getYRot();
-		float rel = Mth.clamp(Mth.wrapDegrees(want - getYRot()), -70, 70);
+		float rel = Mth.clamp(Mth.wrapDegrees(want - getYRot()), -TORSO_TWIST, TORSO_TWIST);
 		float aim = getYRot() + rel;
-		torso = torso + Mth.clamp(Mth.wrapDegrees(aim - torso), -6.0F, 6.0F);
+		torso = torso + Mth.clamp(Mth.wrapDegrees(aim - torso), -TORSO_TURN, TORSO_TURN);
 		entityData.set(TORSO, Mth.wrapDegrees(torso));
 
 		heatTick(level);
@@ -300,6 +351,11 @@ public class WalkerMechEntity extends VehicleEntity {
 						.withStyle(ChatFormatting.RED));
 			}
 		}
+	}
+
+	/** For the self-test: the minigun ready for its next round. */
+	public void testReady() {
+		gunCooldown = 0;
 	}
 
 	/** For the self-test: heat it up by this much. */
@@ -428,32 +484,53 @@ public class WalkerMechEntity extends VehicleEntity {
 
 	// ----- Weapons -----
 
-	/** A point on the mech's upper body (x right-ish, y up from the feet, z forward), in the world. */
+	/** A point on the mech's upper body (x to its left, y up from the feet, z forward), in the world. */
 	private Vec3 upper(double x, double y, double z) {
 		return position().add(new Vec3(x, y, z).yRot((float) Math.toRadians(-torsoYaw())));
 	}
 
-	/** The minigun's muzzle, at the end of the long left arm. */
-	public Vec3 gunMuzzle() {
-		return upper(-1.93, 3.47, 2.2);
+	/** A point on an arm (level, before it tilts) tilted about its shoulder by the aim, in the world. */
+	private Vec3 onArm(Vec3 shoulder, Vec3 point) {
+		Vec3 rel = point.subtract(shoulder).xRot((float) Math.toRadians(-aimPitch()));
+		Vec3 p = shoulder.add(rel);
+		return upper(p.x, p.y, p.z);
 	}
 
-	/** The rocket pod's face, on the right shoulder. */
+	/** The minigun's muzzle, at the end of the right arm. */
+	public Vec3 gunMuzzle() {
+		return onArm(GUN_SHOULDER, GUN_TIP);
+	}
+
+	/** The rocket pod's face, on the left shoulder. */
 	public Vec3 podMuzzle() {
-		return upper(1.92, 3.47, 1.0);
+		return onArm(POD_SHOULDER, POD_FACE);
 	}
 
 	/** The vents on its back (its weak spot). */
 	public Vec3 ventPosition() {
-		return position().add(new Vec3(0, 3.6, -1.35).yRot((float) Math.toRadians(-torsoYaw())));
+		return position().add(new Vec3(0, 3.7, -1.0).yRot((float) Math.toRadians(-torsoYaw())));
 	}
 
-	/** Where the pilot's crosshair is (the first block it meets, or far away). */
-	private Vec3 crosshair(ServerPlayer pilot) {
+	/**
+	 * Where the pilot's crosshair is: the first thing it meets, a block or someone (not the mech or its pilot), or far
+	 * away. Aiming at the thing itself (not the ground behind it) is what makes the arm guns, off to the side, hit it.
+	 */
+	public Vec3 crosshair(ServerPlayer pilot) {
 		Vec3 eye = pilot.getEyePosition();
 		Vec3 far = eye.add(pilot.getLookAngle().scale(120));
 		var hit = level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pilot));
-		return hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
+		Vec3 end = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
+		Vec3 best = end;
+		double bestD = eye.distanceToSqr(end);
+		for (Entity e : level().getEntities(this, new net.minecraft.world.phys.AABB(eye, end).inflate(1.0),
+				e -> e != pilot && e.isAlive() && e.isPickable() && !e.isSpectator() && !hasPassenger(e))) {
+			var at = e.getBoundingBox().inflate(0.3).clip(eye, end);
+			if (at.isPresent() && eye.distanceToSqr(at.get()) < bestD) {
+				bestD = eye.distanceToSqr(at.get());
+				best = e.getBoundingBox().getCenter();
+			}
+		}
+		return best;
 	}
 
 	/** Toward the crosshair from a muzzle, kept within reach of the arms (they can't point backwards or straight down). */
@@ -490,6 +567,7 @@ public class WalkerMechEntity extends VehicleEntity {
 		}
 		ServerLevel level = (ServerLevel) level();
 		gunCooldown = 3;
+		entityData.set(FIRING, 6);
 		Vec3 muzzle = gunMuzzle();
 		Vec3 dir = aimFrom(pilot, muzzle).add((random.nextDouble() - 0.5) * 0.03, (random.nextDouble() - 0.5) * 0.03, (random.nextDouble() - 0.5) * 0.03)
 				.normalize();
