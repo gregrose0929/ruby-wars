@@ -57,6 +57,10 @@ public class VehicleHud implements HudElement {
 		dev.rubymod.client.ui.Ui.text(g, vehicle.vehicleName() + " armor", x0, y0 - 11, barW, dev.rubymod.client.ui.Ui.TEXT);
 		dev.rubymod.client.ui.Ui.bar(g, x0, y0, barW, 7, health, col);
 
+		if (vehicle instanceof dev.rubymod.entity.SubmarineEntity sub && driver) {
+			drawSub(g, font, sub, w, x0, y0, barW);
+			return;
+		}
 		if (vehicle instanceof dev.rubymod.entity.WalkerMechEntity mech && driver) {
 			drawMech(g, font, mech, w, x0, y0, barW);
 			return;
@@ -100,6 +104,31 @@ public class VehicleHud implements HudElement {
 		dev.rubymod.client.ui.Ui.text(g, hint, w / 2 - hw / 2 + 7, y0 - 33, dev.rubymod.client.ui.Ui.MUTED);
 		if (zoomed(mc)) {
 			drawSight(g, font, w, h, reload == 0);
+		}
+	}
+
+	/** The Submarine's torpedo and sonar, beside the armor bar, and its controls above. */
+	private void drawSub(GuiGraphicsExtractor g, Font font, dev.rubymod.entity.SubmarineEntity sub, int w, int x0, int y0, int barW) {
+		int rx = w / 2 + barW / 2 + 10;
+		reloadBox(g, rx, y0, "Torpedo", sub.torpedoReload(), dev.rubymod.entity.SubmarineEntity.TORPEDO_RELOAD_TICKS);
+		reloadBox(g, x0 - 96, y0, "Sonar", sub.sonarReload(), dev.rubymod.entity.SubmarineEntity.SONAR_RELOAD_TICKS);
+		String hint = VehicleHelp.show("vehicle:sub", sub.getId())
+				? "Look down to dive, up to climb. Click: torpedo. Space: sonar (it shows you too). N: hide"
+				: "Click: torpedo. Space: sonar";
+		int hw = font.width(hint) + 14;
+		dev.rubymod.client.ui.Ui.panel(g, w / 2 - hw / 2, y0 - 38, hw, 18);
+		dev.rubymod.client.ui.Ui.text(g, hint, w / 2 - hw / 2 + 7, y0 - 33, dev.rubymod.client.ui.Ui.MUTED);
+	}
+
+	/** A small "loading / ready" box with a bar. */
+	private static void reloadBox(GuiGraphicsExtractor g, int x, int y0, String what, int left, int full) {
+		dev.rubymod.client.ui.Ui.panel(g, x - 2, y0 - 16, 84, 28);
+		if (left > 0) {
+			dev.rubymod.client.ui.Ui.text(g, what + " loading", x + 4, y0 - 11, dev.rubymod.client.ui.Ui.AMBER);
+			dev.rubymod.client.ui.Ui.bar(g, x + 4, y0, 72, 7, 1.0F - left / (float) full, dev.rubymod.client.ui.Ui.AMBER);
+		} else {
+			dev.rubymod.client.ui.Ui.text(g, what + " ready", x + 4, y0 - 11, dev.rubymod.client.ui.Ui.GREEN);
+			dev.rubymod.client.ui.Ui.bar(g, x + 4, y0, 72, 7, 1, dev.rubymod.client.ui.Ui.GREEN);
 		}
 	}
 

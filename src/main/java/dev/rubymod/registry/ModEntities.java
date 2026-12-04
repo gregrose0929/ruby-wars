@@ -81,6 +81,13 @@ public class ModEntities {
 			EntityType.Builder.<dev.rubymod.entity.BoatEntity>of(dev.rubymod.entity.BoatEntity::new, MobCategory.MISC).sized(2.3F, 1.2F).clientTrackingRange(10));
 	public static final EntityType<dev.rubymod.entity.BoatEntity> LANDING_CRAFT = register("landing_craft",
 			EntityType.Builder.<dev.rubymod.entity.BoatEntity>of(dev.rubymod.entity.BoatEntity::new, MobCategory.MISC).sized(2.9F, 1.2F).clientTrackingRange(10));
+	/** The Submarine: dives, fires torpedoes, pings sonar. */
+	public static final EntityType<dev.rubymod.entity.SubmarineEntity> SUBMARINE = register("submarine",
+			EntityType.Builder.<dev.rubymod.entity.SubmarineEntity>of(dev.rubymod.entity.SubmarineEntity::new, MobCategory.MISC).sized(1.8F, 1.6F)
+					.clientTrackingRange(10).updateInterval(1));
+	public static final EntityType<dev.rubymod.entity.DepthChargeEntity> DEPTH_CHARGE = register("depth_charge",
+			EntityType.Builder.<dev.rubymod.entity.DepthChargeEntity>of(dev.rubymod.entity.DepthChargeEntity::new, MobCategory.MISC).sized(0.4F, 0.4F)
+					.clientTrackingRange(8).updateInterval(2));
 	public static final EntityType<dev.rubymod.entity.LightVehicleEntity> DIRT_BIKE = register("dirt_bike",
 			EntityType.Builder.<dev.rubymod.entity.LightVehicleEntity>of(dev.rubymod.entity.LightVehicleEntity::new, MobCategory.MISC).sized(0.9F, 1.1F)
 					.clientTrackingRange(10));
@@ -140,6 +147,7 @@ public class ModEntities {
 		FabricDefaultAttributeRegistry.register(PATROL_BOAT, dev.rubymod.entity.BoatEntity.patrolAttributes());
 		FabricDefaultAttributeRegistry.register(GUNBOAT, dev.rubymod.entity.BoatEntity.gunboatAttributes());
 		FabricDefaultAttributeRegistry.register(LANDING_CRAFT, dev.rubymod.entity.BoatEntity.landingAttributes());
+		FabricDefaultAttributeRegistry.register(SUBMARINE, dev.rubymod.entity.SubmarineEntity.attributes());
 		FabricDefaultAttributeRegistry.register(QUAD, dev.rubymod.entity.LightVehicleEntity.quadAttributes());
 		FabricDefaultAttributeRegistry.register(TARGET_DUMMY, net.minecraft.world.entity.decoration.ArmorStand.createAttributes());
 		FabricDefaultAttributeRegistry.register(FIGHTER_JET, AircraftEntity.attributes(AircraftType.FIGHTER));

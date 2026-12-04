@@ -54,7 +54,7 @@ public final class EngineSounds {
 
 	private static SoundEvent soundFor(Entity e) {
 		if (e instanceof VehicleEntity v) {
-			return v.isTank() ? ModSounds.TANK_ENGINE : ModSounds.JEEP_ENGINE;
+			return v.isTank() || v instanceof dev.rubymod.entity.SubmarineEntity ? ModSounds.TANK_ENGINE : ModSounds.JEEP_ENGINE;
 		}
 		return ((AircraftEntity) e).kind() == AircraftType.HELICOPTER ? ModSounds.HELI_ROTOR : ModSounds.JET_ENGINE;
 	}

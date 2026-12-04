@@ -193,6 +193,7 @@ public final class GameEvents {
 			BetweenSeasons.tick(server);
 			Celebrations.tick(server);
 			CannonRounds.tick();
+			Torpedoes.tick();
 			Explosions.tick(server);
 			Countermeasures.tick();
 			Range.tick(server);

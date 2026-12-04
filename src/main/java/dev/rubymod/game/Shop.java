@@ -107,6 +107,7 @@ public final class Shop {
 			item(ModItems.FRAG_GRENADE, 4, 4);
 			item(ModItems.SMOKE_GRENADE, 4, 3);
 			item(ModItems.FIRE_BOMB, 3, 5);
+			item(ModItems.DEPTH_CHARGE, 4, 6);
 			section("Launchers");
 			item(ModItems.ROCKET_LAUNCHER, 1, 35);
 			item(ModItems.LANCER, 1, 40);
@@ -166,6 +167,7 @@ public final class Shop {
 			item(ModItems.PATROL_BOAT, 1, 25);
 			item(ModItems.GUNBOAT, 1, 70);
 			item(ModItems.LANDING_CRAFT, 1, 55);
+			item(ModItems.SUBMARINE, 1, 110);
 
 			cat("Aircraft");
 			section("Aircraft");
@@ -223,6 +225,8 @@ public final class Shop {
 			item(ModItems.REMOTE_CONTROL, 1, 5);
 			section("Lights");
 			item(ModBlocks.FLOODLIGHT, 2, 1);
+			section("Underwater");
+			item(ModBlocks.AIR_PUMP, 1, 12);
 
 			cat("Security");
 			section("Locked doors");

@@ -148,6 +148,10 @@ public class ModItems {
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
 	public static final Item LANDING_CRAFT = register("landing_craft", p -> new dev.rubymod.item.BoatItem(() -> ModEntities.LANDING_CRAFT, p),
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item SUBMARINE = register("submarine", p -> new dev.rubymod.item.BoatItem(() -> ModEntities.SUBMARINE, p),
+			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+	public static final Item DEPTH_CHARGE = register("depth_charge", p -> new ThrowableWeaponItem(ThrowableWeaponItem.Kind.DEPTH, p),
+			new Item.Properties().stacksTo(16));
 	public static final Item DIRT_BIKE = register("dirt_bike", p -> new VehicleItem(() -> ModEntities.DIRT_BIKE, p),
 			new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Item QUAD = register("quad", p -> new VehicleItem(() -> ModEntities.QUAD, p), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));

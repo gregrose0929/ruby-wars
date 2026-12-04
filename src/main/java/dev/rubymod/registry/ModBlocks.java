@@ -109,6 +109,9 @@ public class ModBlocks {
 	public static final Block KEYCARD_DOOR = register("keycard_door", BlastDoorBlock::new,
 			props().mapColor(MapColor.METAL).strength(6.0F, 6.0F).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.IMMOVEABLE),
 			DoubleHighBlockItem::new);
+	/** For underwater bases: pumps the water out of a sealed room. */
+	public static final Block AIR_PUMP = register("air_pump", dev.rubymod.block.AirPumpBlock::new,
+			props().mapColor(MapColor.COLOR_CYAN).strength(3.0F, 6.0F).sound(SoundType.METAL));
 	public static final Block SEISMIC_SENSOR = register("seismic_sensor",
 			p -> new DefenseBlock(DefenseBlock.Kind.SEISMIC, Block.box(0, 0, 0, 16, 8, 16), p),
 			props().mapColor(MapColor.COLOR_CYAN).strength(2.0F, 6.0F).sound(SoundType.SCULK_SENSOR).noOcclusion());

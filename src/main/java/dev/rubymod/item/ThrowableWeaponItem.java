@@ -20,7 +20,8 @@ public class ThrowableWeaponItem extends Item {
 		FRAG,
 		SMOKE,
 		FIRE,
-		AIR_STRIKE
+		AIR_STRIKE,
+		DEPTH
 	}
 
 	private final Kind kind;
@@ -76,6 +77,7 @@ public class ThrowableWeaponItem extends Item {
 				case SMOKE -> GrenadeEntity.throwFrom(level, player, true);
 				case FIRE -> GrenadeEntity.fireBomb(level, player);
 				case AIR_STRIKE -> AirStrikeFlareEntity.throwFrom(level, player);
+				case DEPTH -> dev.rubymod.entity.DepthChargeEntity.throwFrom(level, player);
 			};
 			thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, speed(power), 1.0F);
 			serverLevel.addFreshEntity(thrown);

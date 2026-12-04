@@ -136,7 +136,7 @@ public class ManualScreen extends Screen {
 					"Walls: sandbags < glass < concrete < blast doors < reinforced concrete. Buildings that lose their supports fall down."),
 			new Page("Vehicles & Boats",
 					"Right-click the ground (or water, for boats) with a vehicle to put it down. Right-click it to get in, Sneak to get out.",
-					"Jeeps, dirt bikes and quads are quick; tanks are slow and tough. The Tunnel Borer digs under enemy walls. The Walker Mech strides over low walls and punches through the rest (Space: rockets; watch its heat). Its back vents are its weak spot.",
+					"Jeeps, dirt bikes and quads are quick; tanks are slow and tough. The Tunnel Borer digs under enemy walls. The Walker Mech strides over low walls and punches through the rest (Space: rockets; watch its heat). Its back vents are its weak spot. The Submarine dives (look down) and fires torpedoes; its sonar shows what's in the water but makes you glow too. Depth Charges hunt it from above. The Air Pump drains a sealed room underwater for an undersea base.",
 					"Patrol Boat, Gunboat (it has a deck gun), Landing Craft: drive a jeep aboard, then Space drops the ramp on a beach.",
 					"Jets need a runway (or a long flat road) to take off. An Airfield Pad repairs and rearms aircraft parked near it."),
 			new Page("Battle Day Extras",

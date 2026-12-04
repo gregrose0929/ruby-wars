@@ -1,0 +1,8 @@
+{
+	"parent": "minecraft:block/cube_bottom_top",
+	"textures": {
+		"side": "rubymod:block/air_pump_side",
+		"top": "rubymod:block/air_pump_top",
+		"bottom": "rubymod:block/air_pump_top"
+	}
+}

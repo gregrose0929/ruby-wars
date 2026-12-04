@@ -71,6 +71,8 @@ public final class ArmoryGuide {
 		add("frag_grenade", "Hold right-click to wind up, let go to throw (longer for farther): it bounces, then explodes after 2.5 seconds.");
 		add("smoke_grenade", "Hold right-click to wind up, let go to throw: after 2.5 seconds it makes a thick cloud of smoke to hide in, or to cross open ground.");
 		add("fire_bomb", "Hold right-click to wind up, let go to throw: it shatters where it lands and sets everything round it on fire.");
+		add("depth_charge", "Throw it into the water from a boat or the shore: it sinks and goes off when it gets near a submarine or boat, when it reaches the bottom, or after a few seconds. The way to fight a submarine from above. On dry land it just drops.",
+				"submarine");
 		add("rocket_launcher", "Left-click to fire a rocket. Keep aiming (hold right-click) and the rocket follows your crosshair. Good against vehicles and walls.",
 				"rocket");
 		add("lancer", "Anti-tank launcher: hold right-click to lock on to a vehicle, then left-click to fire. A heavy warhead.", "at_missile");
@@ -132,6 +134,8 @@ public final class ArmoryGuide {
 				"tank", "assembler");
 		add("patrol_boat", "A fast four-seat boat for rivers and the coast. Right-click water to put it in.", "paint_kit");
 		add("gunboat", "A boat with a deck gun its driver aims and fires (left-click). Right-click water to put it in.", "paint_kit");
+		add("submarine", "A one-seat sub. Right-click water to put it in. W and S drive, A and D turn; look down to dive and up to climb, and you can breathe the whole time. Click fires a torpedo straight ahead (they only run underwater, and hit boats, subs and anyone swimming). Space pings sonar: everything in the water nearby glows for eight seconds, but so do you. Weak spots: Depth Charges, other subs' torpedoes, and it can't leave the water.",
+				"depth_charge", "air_pump", "patrol_boat");
 		add("landing_craft", "Carries six players and a jeep, quad or bike. Space lowers its ramp: lower it on a beach and the vehicle drives off.",
 				"jeep", "quad", "dirt_bike");
 
@@ -215,6 +219,8 @@ public final class ArmoryGuide {
 		add("monitor", "Right-click to see what your Security Cameras see. Move the mouse to look round, click again for the next camera, crouch to stop.", "security_camera");
 		add("laser_tripwire", "A beam that gives a redstone signal when an enemy walks through it.", "alarm_block", "ruby_piston");
 		add("seismic_sensor", "Feels digging and tunneling under your base, and warns you.", "tunnel_borer");
+		add("air_pump", "For underwater bases. Build a sealed room under the water, put the pump inside and right-click it: it pumps the water out. Doors keep the water out, so two doors with a little room between make an air lock. If the room isn't sealed (or it's huge) it says so. Blow a hole in the wall and the sea comes back in.",
+				"submarine");
 		add("alarm_block", "Sounds when someone steps into your base who shouldn't be there.");
 
 		// ----- Gear -----

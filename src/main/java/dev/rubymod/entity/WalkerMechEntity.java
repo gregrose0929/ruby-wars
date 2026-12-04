@@ -95,6 +95,8 @@ public class WalkerMechEntity extends VehicleEntity {
 
 	/** For the self-test (its stand-in players can't ride): who counts as driving. */
 	public ServerPlayer testDriver;
+	/** For the How It Works film (its actor has no crosshair): where the guns point. */
+	public Vec3 aimOverride;
 
 	public WalkerMechEntity(EntityType<? extends WalkerMechEntity> type, Level level) {
 		super(type, level);
@@ -456,6 +458,9 @@ public class WalkerMechEntity extends VehicleEntity {
 
 	/** Toward the crosshair from a muzzle, kept within reach of the arms (they can't point backwards or straight down). */
 	private Vec3 aimFrom(ServerPlayer pilot, Vec3 muzzle) {
+		if (aimOverride != null) {
+			return aimOverride.normalize();
+		}
 		Vec3 dir = crosshair(pilot).subtract(muzzle);
 		if (dir.lengthSqr() < 1.0E-4) {
 			return Vec3.directionFromRotation(0, torsoYaw());

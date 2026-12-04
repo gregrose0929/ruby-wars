@@ -129,3 +129,7 @@ lift_platform 135 lift_platform.mp4 Moving parts
 remote_control 120 remote_control.mp4 Moving parts
 redstone_receiver 111 redstone_receiver.mp4 Moving parts
 range_view 290 range_view.mp4 Automatic
+walker_mech 262 walker_mech.mp4 On land
+submarine 219 submarine.mp4 On water
+depth_charge 98 depth_charge.mp4 On water
+air_pump 90 air_pump.mp4 On water

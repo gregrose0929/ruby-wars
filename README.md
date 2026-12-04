@@ -134,6 +134,11 @@ villages, rivers to the sea, and ruins to explore.
   five-block-tall walker with a minigun and a rocket pod that steps over low walls, stomps
   enemies and punches through walls (not obsidian). Firing and punching build heat; at
   full heat it freezes for five seconds. Rockets and hits on its back vents hurt it most.
+- The **Submarine** (Armory, "On water"): look down to dive, up to climb; you breathe the
+  whole time. It fires torpedoes underwater, and its sonar ping makes everything in the water
+  nearby glow (you too). **Depth Charges** (thrown from a boat or the shore) hunt it from
+  above. The **Air Pump** drains a sealed room underwater for an undersea base: two doors
+  make an air lock.
 
 ### Making rubies (industry)
 

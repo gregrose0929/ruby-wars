@@ -465,6 +465,20 @@ final class HelpFilms {
 		box(l, -2, 0, 1, 2, 0, 2, Blocks.SPRUCE_PLANKS.defaultBlockState());
 	}
 
+	/** A deep channel for the submarine: a sandy bottom seven blocks down, seagrass, and a jetty. */
+	private static void seaSet(ServerLevel l) {
+		box(l, -10, -8, 3, 10, -8, 44, Blocks.SAND.defaultBlockState());
+		box(l, -9, -7, 3, 9, 0, 44, Blocks.WATER.defaultBlockState());
+		box(l, -11, -7, 3, -10, 0, 44, Blocks.SAND.defaultBlockState());
+		box(l, 10, -7, 3, 11, 0, 44, Blocks.SAND.defaultBlockState());
+		box(l, -9, -7, 45, 9, 0, 45, Blocks.SAND.defaultBlockState());
+		for (int z = 6; z <= 42; z += 4) {
+			put(l, (z * 7) % 15 - 7, -7, z, Blocks.SEAGRASS.defaultBlockState());
+			put(l, (z * 11) % 15 - 7, -7, z + 2, Blocks.SEAGRASS.defaultBlockState());
+		}
+		box(l, -2, 0, 1, 2, 0, 2, Blocks.SPRUCE_PLANKS.defaultBlockState());
+	}
+
 	/** A runway: a long grey strip with a dashed centre line and lights either side. */
 	private static void runwaySet(ServerLevel l) {
 		box(l, -4, 0, -2, 4, 0, 44, block("minecraft:gray_concrete").defaultBlockState());
@@ -1539,6 +1553,58 @@ final class HelpFilms {
 		});
 		film("dirt_bike", sec, 1, FOLLOW, road, () -> landVehicle("dirt_bike", 0.45, 1.0F));
 		film("quad", sec, 1, FOLLOW, road, () -> landVehicle("quad", 0.4, 0.9F));
+		film("walker_mech", sec, 1, at(12, 6, 5, 0, 3, 12), p -> box(p.level(), -2, 1, 11, 2, 5, 11, Blocks.STONE_BRICKS.defaultBlockState()), () -> {
+			place("walker_mech", 0, 4);
+			wait(8);
+			walk(10);
+			getIn();
+			// Facing the wall, square on.
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					mech.snapTo(base.getX() + 0.5, base.getY() + 1, base.getZ() + 4.5, 0, 0);
+					mech.setYBodyRot(0);
+					mech.setYHeadRot(0);
+				}
+			});
+			wait(8);
+			// It strides up to the wall (the legs swing as it goes)...
+			drive(50, 0.1, 0, 0, 0, 0);
+			// ...punches a hole through it...
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					mech.punch(p.level(), p);
+				}
+			});
+			wait(18);
+			drive(40, 0.1, 0, 0, 0, 0);
+			// ...sprays the minigun, fires its rockets, and overheats.
+			monster(1.5, 26, 180, 0, 140);
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					mech.aimOverride = new Vec3(0, -0.08, 1);
+				}
+			});
+			for (int i = 0; i < 12; i++) {
+				then(3, mc -> AutoTest.onServer(mc, s -> {
+					if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+						mech.fireGun(AutoTest.me(s));
+					}
+				}));
+			}
+			wait(6);
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					mech.fireSalvo(p);
+				}
+			});
+			wait(30);
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity mech) {
+					mech.testHeat(100);
+				}
+			});
+			wait(50);
+		});
 		film("tunnel_borer", sec, 1, at(7, 4, 2, 0, 1.5, 9), p -> box(p.level(), -4, 1, 8, 4, 6, 16, Blocks.STONE.defaultBlockState()), () -> {
 			place("tunnel_borer", 0, 4);
 			wait(8);
@@ -1570,6 +1636,95 @@ final class HelpFilms {
 		film("patrol_boat", sec, 1, FOLLOW, river, () -> boat("patrol_boat"));
 		film("gunboat", sec, 1, FOLLOW, river, () -> boat("gunboat"));
 		film("landing_craft", sec, 1, FOLLOW, river, () -> boat("landing_craft"));
+		Build sea = p -> seaSet(p.level());
+		film("submarine", sec, 1, FOLLOW, sea, () -> {
+			server(p -> p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONDUIT_POWER, 600, 0, true, false)));
+			holding("submarine");
+			wait(6);
+			walk(5);
+			face(0, 0.5, 5);
+			wait(2);
+			use();
+			wait(8);
+			getIn();
+			// Another sub, waiting deep down the channel.
+			server(p -> {
+				var other = dev.rubymod.registry.ModEntities.SUBMARINE.create(p.level(), EntitySpawnReason.COMMAND);
+				other.snapTo(base.getX() + 0.5, base.getY() - 5, base.getZ() + 34.5, 180, 0);
+				p.level().addFreshEntity(other);
+			});
+			wait(6);
+			// It cruises off, then noses down and dives.
+			for (int i = 0; i < 80; i++) {
+				int tick = i;
+				then(1, mc -> AutoTest.onServer(mc, srv -> {
+					if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.SubmarineEntity sub) {
+						double yaw = Math.toRadians(sub.getYRot());
+						double dy = tick > 15 && sub.getY() > base.getY() - 4.6 ? -0.12 : 0;
+						sub.setDeltaMovement(-Math.sin(yaw) * 0.2, dy, Math.cos(yaw) * 0.2);
+					}
+				}));
+			}
+			wait(10);
+			// A torpedo...
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.SubmarineEntity sub) {
+					sub.fireTorpedo(p, 0);
+				}
+			});
+			wait(40);
+			// ...and a sonar ping: both subs light up.
+			server(p -> {
+				if (actor != null && actor.getVehicle() instanceof dev.rubymod.entity.SubmarineEntity sub) {
+					sub.sonar(p.level(), p);
+				}
+			});
+			wait(60);
+		});
+		film("depth_charge", sec, 1, at(7, 4, 2, 0, -3, 9), sea, () -> {
+			server(p -> {
+				var sub = dev.rubymod.registry.ModEntities.SUBMARINE.create(p.level(), EntitySpawnReason.COMMAND);
+				sub.snapTo(base.getX() + 0.5, base.getY() - 3.5, base.getZ() + 9.5, 90, 0);
+				p.level().addFreshEntity(sub);
+			});
+			holding("depth_charge", 4);
+			wait(10);
+			face(0, -2, 9);
+			wait(6);
+			// Lobbed off the jetty: it sinks, gets near the sub and goes off.
+			server(p -> {
+				Mannequin a = actor;
+				if (a == null) {
+					return;
+				}
+				var charge = dev.rubymod.registry.ModEntities.DEPTH_CHARGE.create(p.level(), EntitySpawnReason.COMMAND);
+				charge.setOwner(p);
+				charge.snapTo(a.getX(), a.getEyeY() - 0.2, a.getZ() + 0.4, 0, 0);
+				charge.setDeltaMovement(0, 0.35, 0.42);
+				p.level().addFreshEntity(charge);
+				a.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+			});
+			wait(80);
+		});
+		film("air_pump", sec, 1, at(5.5, 4, 1.5, 0, 2, 6), p -> {
+			ServerLevel l = p.level();
+			// A little glass room, full of water, with the pump inside.
+			box(l, -2, 1, 4, 2, 5, 8, Blocks.GLASS.defaultBlockState());
+			box(l, -1, 2, 5, 1, 4, 7, Blocks.WATER.defaultBlockState());
+			put(l, 0, 2, 6, block("rubymod:air_pump").defaultBlockState());
+		}, () -> {
+			wait(30);
+			server(p -> {
+				BlockPos pump = at(0, 2, 6);
+				int pumped = dev.rubymod.block.AirPumpBlock.pump(p.level(), pump, null);
+				p.level().playSound(null, pump, net.minecraft.sounds.SoundEvents.BUCKET_FILL, net.minecraft.sounds.SoundSource.BLOCKS, 1.5F, 0.6F);
+				p.level().playSound(null, pump, net.minecraft.sounds.SoundEvents.PISTON_CONTRACT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
+				p.level().sendParticles(net.minecraft.core.particles.ParticleTypes.BUBBLE_POP, pump.getX() + 0.5, pump.getY() + 1.2, pump.getZ() + 0.5, 30, 0.6, 0.4, 0.6, 0.05);
+				p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Pumped out " + pumped + " blocks of water. Two doors make an air lock.")
+						.withStyle(net.minecraft.ChatFormatting.AQUA));
+			});
+			wait(60);
+		});
 		sec = "Aircraft";
 		Build runway = p -> runwaySet(p.level());
 		film("fighter_jet", sec, 1, FLY, runway, () -> aircraft("fighter_jet", 0.8, 22, 0.25));

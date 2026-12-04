@@ -733,6 +733,92 @@ public final class AutoTest {
 		then(20, mc -> mc.stop());
 	}
 
+	/** The Submarine: dive in a pool, torpedo the other sub, ping sonar, check the crew can breathe, hop out. */
+	private static void subCheckScript() {
+		then(5, mc -> {
+			command(mc, "time set noon");
+			command(mc, "gamemode survival @a");
+		});
+		then(200, mc -> {
+			command(mc, "execute as @p at @s run tp @s ~ ~30 ~ 0 0");
+			command(mc, "execute as @p at @s run fill ~-11 ~-12 ~-5 ~11 ~-11 ~33 minecraft:stone");
+			command(mc, "execute as @p at @s run fill ~-10 ~-10 ~-4 ~10 ~-1 ~32 minecraft:water");
+			command(mc, "execute as @p at @s run fill ~-10 ~ ~-4 ~10 ~8 ~32 minecraft:air");
+			command(mc, "execute as @p at @s run fill ~-11 ~-11 ~-5 ~11 ~-1 ~-5 minecraft:stone");
+			command(mc, "execute as @p at @s run fill ~-11 ~-11 ~33 ~11 ~-1 ~33 minecraft:stone");
+			command(mc, "execute as @p at @s run fill ~-11 ~-11 ~-5 ~-11 ~-1 ~33 minecraft:stone");
+			command(mc, "execute as @p at @s run fill ~11 ~-11 ~-5 ~11 ~-1 ~33 minecraft:stone");
+		});
+		then(20, mc -> onServer(mc, server -> {
+			var p = me(server);
+			for (int i = 0; i < 2; i++) {
+				var sub = dev.rubymod.registry.ModEntities.SUBMARINE.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				sub.snapTo(p.getX(), p.getY() - 1.6, p.getZ() + (i == 0 ? 3 : 24), 0, 0);
+				p.level().addFreshEntity(sub);
+			}
+			p.teleportTo(p.level(), p.getX() + 6, p.getY() + 2, p.getZ() + 1, java.util.Set.of(), 50, 25, false);
+		}));
+		then(30, mc -> shot(mc, "sub-1-surfaced"));
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var subs = p.level().getEntitiesOfClass(dev.rubymod.entity.SubmarineEntity.class, p.getBoundingBox().inflate(10));
+			subs.sort(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(p)));
+			log("sub: rode it: {}", !subs.isEmpty() && p.startRiding(subs.get(0)));
+		}));
+		then(5, mc -> {
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			mc.player.setYRot(0);
+			mc.player.setXRot(40);
+			mc.options.keyUp.setDown(true);
+		});
+		then(40, mc -> {
+			var v = mc.player.getVehicle();
+			log("sub: after diving 2 s: y {} (started {}), submerged {}", v == null ? "not riding" : String.format("%.1f", v.getY()),
+					String.format("%.1f", mc.player.getY()), v instanceof dev.rubymod.entity.SubmarineEntity s && s.submerged());
+			mc.player.setXRot(0);
+		});
+		then(20, mc -> {
+			mc.options.keyUp.setDown(false);
+			shot(mc, "sub-2-dived");
+		});
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			for (var s : p.level().getEntitiesOfClass(dev.rubymod.entity.SubmarineEntity.class, p.getBoundingBox().inflate(40))) {
+				if (!s.hasPassenger(p)) {
+					log("sub: target health before: {}", s.getHealth());
+				}
+			}
+			log("sub: pilot air {}, conduit {}", p.getAirSupply(), p.hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER));
+		}));
+		then(1, mc -> mc.options.keyAttack.setDown(true));
+		then(4, mc -> mc.options.keyAttack.setDown(false));
+		then(10, mc -> shot(mc, "sub-3-torpedo"));
+		then(40, mc -> onServer(mc, server -> {
+			var p = me(server);
+			for (var s : p.level().getEntitiesOfClass(dev.rubymod.entity.SubmarineEntity.class, p.getBoundingBox().inflate(40))) {
+				if (!s.hasPassenger(p)) {
+					log("sub: target health after the torpedo: {}", s.getHealth());
+				}
+			}
+		}));
+		then(5, mc -> mc.options.keyJump.setDown(true));
+		then(4, mc -> mc.options.keyJump.setDown(false));
+		then(10, mc -> onServer(mc, server -> {
+			var p = me(server);
+			for (var s : p.level().getEntitiesOfClass(dev.rubymod.entity.SubmarineEntity.class, p.getBoundingBox().inflate(40))) {
+				log("sub: {} glowing after the ping: {}, sonar reload {}", s.hasPassenger(p) ? "mine" : "target",
+						s.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), s.sonarReload());
+			}
+		}));
+		then(10, mc -> shot(mc, "sub-4-sonar"));
+		then(5, mc -> mc.options.keyShift.setDown(true));
+		then(20, mc -> {
+			mc.options.keyShift.setDown(false);
+			log("sub: hopped out: {}", mc.player.getVehicle() == null);
+		});
+		then(20, mc -> mc.stop());
+	}
+
 	/** War Machines: build one round the Helm, then battle the bot machines (drive, fire, knock blocks off). */
 	private static void machineCheckScript() {
 		then(5, mc -> command(mc, "time set noon"));
@@ -4215,6 +4301,7 @@ public final class AutoTest {
 			case "building" -> buildingScript();
 			case "machinecheck" -> machineCheckScript();
 			case "mechcheck" -> mechCheckScript();
+			case "subcheck" -> subCheckScript();
 			case "gear" -> gearScript();
 			case "impact" -> impactScript();
 			case "follow" -> followScript();

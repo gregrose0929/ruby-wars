@@ -1217,6 +1217,79 @@ public final class SelfTest {
 		stomper.discard();
 	}
 
+	/**
+	 * Submarines: a torpedo hits a sub down the pool, a depth charge goes off next to one, torpedoes don't fire on dry
+	 * land, sonar lights up the other sub and the pinger too, and the Air Pump drains a sealed room but not open sea.
+	 */
+	private void submarineChecks(ServerLevel level, net.minecraft.server.level.ServerPlayer pilot, BlockPos open) {
+		var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+		var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+		// A pool, 21 wide, 7 deep, 41 long (much more water than a sealed room can hold).
+		for (BlockPos p : BlockPos.betweenClosed(open.offset(-10, -1, -10), open.offset(10, 7, 30))) {
+			level.setBlock(p, p.getY() == open.getY() - 1 ? stone : p.getY() >= open.getY() + 7 ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState() : water, 2);
+		}
+		java.util.function.Function<BlockPos, dev.rubymod.entity.SubmarineEntity> make = at -> {
+			var sub = dev.rubymod.registry.ModEntities.SUBMARINE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			sub.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+			level.addFreshEntity(sub);
+			return sub;
+		};
+		var hunter = make.apply(open.offset(0, 2, 0));
+		var target = make.apply(open.offset(0, 2, 16));
+		float full = target.getHealth();
+		boolean fired = hunter.fireTorpedo(pilot, 0);
+		dev.rubymod.game.Torpedoes.runAll(200);
+		check("submarine: a torpedo runs down the pool and hits the other sub (" + (full - target.getHealth()) + " damage)",
+				fired && full - target.getHealth() > 30 && dev.rubymod.game.Torpedoes.running() == 0);
+		check("submarine: it has to reload after a torpedo", !hunter.fireTorpedo(pilot, 0) && hunter.torpedoReload() > 0);
+
+		int contacts = hunter.sonar(level, pilot);
+		check("submarine: sonar finds the other sub (" + contacts + " contacts), and both glow",
+				contacts >= 1 && target.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) && hunter.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING));
+		check("submarine: sonar has to recharge", hunter.sonar(level, pilot) == -1);
+
+		var charged = make.apply(open.offset(6, 1, 0));
+		float before = charged.getHealth();
+		var charge = dev.rubymod.registry.ModEntities.DEPTH_CHARGE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		charge.setOwner(pilot);
+		charge.snapTo(open.getX() + 6.5, open.getY() + 4.5, open.getZ() + 0.5, 0, 0);
+		level.addFreshEntity(charge);
+		boolean went = charge.testSink(10);
+		check("depth charge: sinks next to a sub and goes off (" + (before - charged.getHealth()) + " damage)", went && charged.getHealth() < before - 20);
+		var lone = dev.rubymod.registry.ModEntities.DEPTH_CHARGE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		lone.snapTo(open.getX() - 7.5, open.getY() + 5.5, open.getZ() + 26.5, 0, 0);
+		level.addFreshEntity(lone);
+		check("depth charge: with nothing near, it still goes off (on the bottom, or when its fuse runs out)",
+				lone.testSink(dev.rubymod.entity.DepthChargeEntity.FUSE + 5));
+		hunter.discard();
+		target.discard();
+		charged.discard();
+
+		var beached = make.apply(open.offset(0, 9, 0));
+		check("submarine: torpedoes don't fire out of the water", !beached.fireTorpedo(pilot, 0));
+		beached.discard();
+
+		// A sealed stone room on the pool floor (5 x 4 x 5 inside), full of water, with the pump inside.
+		BlockPos room = open.offset(-8, 0, 20);
+		for (BlockPos p : BlockPos.betweenClosed(room, room.offset(6, 5, 6))) {
+			boolean wall = p.getX() == room.getX() || p.getX() == room.getX() + 6 || p.getY() == room.getY() || p.getY() == room.getY() + 5
+					|| p.getZ() == room.getZ() || p.getZ() == room.getZ() + 6;
+			level.setBlock(p, wall ? stone : water, 2);
+		}
+		BlockPos pump = room.offset(3, 1, 3);
+		level.setBlock(pump, dev.rubymod.registry.ModBlocks.AIR_PUMP.defaultBlockState(), 2);
+		int pumped = dev.rubymod.block.AirPumpBlock.pump(level, pump, null);
+		check("air pump: drains a sealed room underwater (" + pumped + " blocks)", pumped == 5 * 4 * 5 - 1
+				&& level.getBlockState(room.offset(1, 4, 1)).isAir() && level.getBlockState(room.offset(5, 1, 5)).isAir());
+		BlockPos seaPump = open.offset(8, 2, 10);
+		level.setBlock(seaPump, dev.rubymod.registry.ModBlocks.AIR_PUMP.defaultBlockState(), 2);
+		check("air pump: won't try to pump out open water", dev.rubymod.block.AirPumpBlock.pump(level, seaPump, null) == -1
+				&& level.getFluidState(seaPump.above()).is(net.minecraft.tags.FluidTags.WATER));
+		for (BlockPos p : BlockPos.betweenClosed(open.offset(-10, -1, -10), open.offset(10, 7, 30))) {
+			level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+		}
+	}
+
 	private void check(String name, boolean ok) {
 		if (ok) {
 			results.add("PASS " + name);
@@ -1333,6 +1406,7 @@ public final class SelfTest {
 		}
 
 		walkerMechChecks(level, bravo, base.offset(150, 40, 0), base.offset(-9, 1, 0));
+		submarineChecks(level, bravo, base.offset(-150, 40, 0));
 
 		// ----- No random waterfalls in the Ruby Wars world -----
 		{
