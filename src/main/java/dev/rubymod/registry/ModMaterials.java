@@ -16,14 +16,14 @@ import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 
-/** Ruby armor and tools sit between iron and diamond. */
+/** Ruby tools sit between iron and diamond; Ruby Armor is well above diamond (and blocks more on top: see RubyArmor). */
 public class ModMaterials {
 	public static final TagKey<Item> RUBY_REPAIR = TagKey.create(Registries.ITEM, RubyMod.id("ruby_repair_materials"));
 
 	public static final ToolMaterial RUBY_TOOL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 900, 7.0F, 2.5F, 14, RUBY_REPAIR);
 
 	public static final ArmorMaterial RUBY_ARMOR = new ArmorMaterial(
-			25, defense(2, 6, 7, 2), 12, SoundEvents.ARMOR_EQUIP_DIAMOND, 1.0F, 0.0F, RUBY_REPAIR,
+			35, defense(3, 7, 8, 3), 12, SoundEvents.ARMOR_EQUIP_DIAMOND, 3.0F, 0.05F, RUBY_REPAIR,
 			ResourceKey.create(EquipmentAssets.ROOT_ID, RubyMod.id("ruby")));
 
 	private static Map<ArmorType, Integer> defense(int boots, int legs, int chest, int helmet) {

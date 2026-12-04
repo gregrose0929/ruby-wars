@@ -75,7 +75,7 @@ public final class HordeShop {
 					p -> give(p, stack(ModItems.SHOTGUN_SHELL, 32))),
 			new Entry("apples", Category.AMMO, "3 Golden Apples", "minecraft:golden_apple", 25, 0, "Eat one to heal fast", p -> give(p, stack(Items.GOLDEN_APPLE, 3))),
 			new Entry("snipe_ammo", Category.AMMO, "16 Sniper Rounds", "rubymod:sniper_round", 15, 2, "For the Longshot", p -> give(p, stack(ModItems.SNIPER_ROUND, 16))),
-			new Entry("ruby_armor", Category.AMMO, "Ruby Armor", "rubymod:ruby_chestplate", 150, 3, "A full set, tougher than iron", HordeShop::rubyArmor),
+			new Entry("ruby_armor", Category.AMMO, "Ruby Armor", "rubymod:ruby_chestplate", 150, 3, "A full set, far tougher than diamond", HordeShop::rubyArmor),
 			new Entry("rocket_ammo", Category.AMMO, "6 Rockets", "rubymod:rocket", 40, 4, "For the Rocket Launcher", p -> give(p, stack(ModItems.ROCKET, 6))),
 			new Entry("rangefinder", Category.AMMO, "Rangefinder", "rubymod:rangefinder", 20, 4, "Marks a spot for the mortar", p -> give(p, stack(ModItems.RANGEFINDER, 1))),
 			new Entry("mortar_shells", Category.AMMO, "8 Mortar Shells", "rubymod:mortar_shell", 40, 4, "For the Mortar", p -> give(p, stack(ModItems.MORTAR_SHELL, 8))),

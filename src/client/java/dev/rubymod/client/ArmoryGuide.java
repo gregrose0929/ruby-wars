@@ -229,10 +229,10 @@ public final class ArmoryGuide {
 		add("jetpack", "Wear it in your chest slot. Jump, then hold Space to fly; W A S D to steer; crouch in the air to float gently down. It keeps a little fuel back to soften your landing, and refills on the ground.");
 		add("grappling_hook", "Right-click a block up to 40 blocks away and you're pulled up to it: cliffs, walls, mountains. Crouch to let go. It never breaks: it mends itself while you're not using it.");
 		add("night_goggles", "Wear them on your head to see in the dark.");
-		add("ruby_helmet", "Ruby armor: a little stronger than iron. Repair it with rubies.", "ruby_chestplate", "ruby_leggings", "ruby_boots");
-		add("ruby_chestplate", "Ruby armor: a little stronger than iron. Repair it with rubies.", "ruby_helmet", "ruby_leggings", "ruby_boots");
-		add("ruby_leggings", "Ruby armor: a little stronger than iron. Repair it with rubies.", "ruby_helmet", "ruby_chestplate", "ruby_boots");
-		add("ruby_boots", "Ruby armor: a little stronger than iron. Repair it with rubies.", "ruby_helmet", "ruby_chestplate", "ruby_leggings");
+		add("ruby_helmet", "Ruby armor: well above diamond. On top of its armor, every piece you wear blocks another tenth of each hit (a full set: two fifths), so you last about twice as long as in diamond. Fire still gets through (Fire Bombs and flamethrowers beat it). Repair it with rubies.", "ruby_chestplate", "ruby_leggings", "ruby_boots");
+		add("ruby_chestplate", "Ruby armor: well above diamond. On top of its armor, every piece you wear blocks another tenth of each hit (a full set: two fifths), so you last about twice as long as in diamond. Fire still gets through (Fire Bombs and flamethrowers beat it). Repair it with rubies.", "ruby_helmet", "ruby_leggings", "ruby_boots");
+		add("ruby_leggings", "Ruby armor: well above diamond. On top of its armor, every piece you wear blocks another tenth of each hit (a full set: two fifths), so you last about twice as long as in diamond. Fire still gets through (Fire Bombs and flamethrowers beat it). Repair it with rubies.", "ruby_helmet", "ruby_chestplate", "ruby_boots");
+		add("ruby_boots", "Ruby armor: well above diamond. On top of its armor, every piece you wear blocks another tenth of each hit (a full set: two fifths), so you last about twice as long as in diamond. Fire still gets through (Fire Bombs and flamethrowers beat it). Repair it with rubies.", "ruby_helmet", "ruby_chestplate", "ruby_leggings");
 		add("ruby_sword", "Hits a little harder than an iron sword, and lasts much longer.");
 		add("ruby_pickaxe", "Mines everything an iron pickaxe can, a bit faster, and lasts much longer.", "excavator");
 

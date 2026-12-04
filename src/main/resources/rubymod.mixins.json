@@ -15,6 +15,7 @@
 		"MannequinAccessor",
 		"PlayerMixin",
 		"PlayerNameMixin",
+		"RubyArmorMixin",
 		"ServerExplosionMixin",
 		"ServerPauseMixin",
 		"TextDisplayAccessor",

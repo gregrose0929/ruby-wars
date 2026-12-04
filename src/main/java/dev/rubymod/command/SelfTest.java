@@ -1290,6 +1290,57 @@ public final class SelfTest {
 		}
 	}
 
+	/** Guns: two bullets one right after the other both do full damage (bullets skip the "just hit" pause). */
+	private void hitPauseChecks(ServerLevel level, net.minecraft.server.level.ServerPlayer shooter, BlockPos at) {
+		level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		zombie.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+		level.addFreshEntity(zombie);
+		float h0 = zombie.getHealth();
+		zombie.hurtServer(level, ModDamage.source(level, ModDamage.BULLET, shooter, shooter), 4.0F);
+		float h1 = zombie.getHealth();
+		zombie.hurtServer(level, ModDamage.source(level, ModDamage.BULLET, shooter, shooter), 4.0F);
+		float h2 = zombie.getHealth();
+		check("guns: a second bullet straight after the first does full damage too (" + (h0 - h1) + " then " + (h1 - h2) + ")",
+				h0 - h1 > 0 && Math.abs((h1 - h2) - (h0 - h1)) < 0.01F);
+		zombie.discard();
+	}
+
+	/** Ruby Armor: well above diamond against bullets (its own share on top of its armor), but fire gets through that share. */
+	private void rubyArmorChecks(ServerLevel level, net.minecraft.server.level.ServerPlayer shooter, BlockPos at) {
+		level.setBlockAndUpdate(at.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		level.setBlockAndUpdate(at.offset(3, -1, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		java.util.function.BiFunction<Integer, net.minecraft.world.item.Item[], net.minecraft.world.entity.monster.zombie.Zombie> dressed = (dx, set) -> {
+			var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			z.snapTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5, 0, 0);
+			var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+					net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+			for (int i = 0; i < 4; i++) {
+				z.setItemSlot(slots[i], new ItemStack(set[i]));
+			}
+			level.addFreshEntity(z);
+			z.tick(); // (worn armor counts from its first tick)
+			return z;
+		};
+		var ruby = dressed.apply(0, new net.minecraft.world.item.Item[] {ModItems.RUBY_HELMET, ModItems.RUBY_CHESTPLATE, ModItems.RUBY_LEGGINGS, ModItems.RUBY_BOOTS});
+		var diamond = dressed.apply(3, new net.minecraft.world.item.Item[] {net.minecraft.world.item.Items.DIAMOND_HELMET, net.minecraft.world.item.Items.DIAMOND_CHESTPLATE,
+				net.minecraft.world.item.Items.DIAMOND_LEGGINGS, net.minecraft.world.item.Items.DIAMOND_BOOTS});
+		float r0 = ruby.getHealth();
+		float d0 = diamond.getHealth();
+		ruby.hurtServer(level, ModDamage.source(level, ModDamage.BULLET, shooter, shooter), 5.0F);
+		diamond.hurtServer(level, ModDamage.source(level, ModDamage.BULLET, shooter, shooter), 5.0F);
+		float rubyLoss = r0 - ruby.getHealth();
+		float diamondLoss = d0 - diamond.getHealth();
+		check("ruby armor: a rifle bullet hurts a full Ruby set much less than a full diamond set (" + rubyLoss + " vs " + diamondLoss + ")",
+				rubyLoss > 0 && rubyLoss < diamondLoss * 0.7F);
+		check("ruby armor: each piece blocks its share, but fire gets through that share",
+				dev.rubymod.game.RubyArmor.pieces(ruby) == 4
+						&& Math.abs(dev.rubymod.game.RubyArmor.afterArmor(ruby, ModDamage.source(level, ModDamage.BULLET, shooter, shooter), 10.0F) - 6.0F) < 0.01F
+						&& dev.rubymod.game.RubyArmor.afterArmor(ruby, level.damageSources().inFire(), 10.0F) == 10.0F);
+		ruby.discard();
+		diamond.discard();
+	}
+
 	private void check(String name, boolean ok) {
 		if (ok) {
 			results.add("PASS " + name);
@@ -1407,6 +1458,8 @@ public final class SelfTest {
 
 		walkerMechChecks(level, bravo, base.offset(150, 40, 0), base.offset(-9, 1, 0));
 		submarineChecks(level, bravo, base.offset(-150, 40, 0));
+		hitPauseChecks(level, bravo, base.offset(-150, 60, 60));
+		rubyArmorChecks(level, bravo, base.offset(-150, 60, 70));
 
 		// ----- No random waterfalls in the Ruby Wars world -----
 		{
