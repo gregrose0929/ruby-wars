@@ -650,6 +650,89 @@ public final class AutoTest {
 	}
 
 	/** Every party game in turn (or just one: party:<id>). */	/** Every party game in turn (or just one: party:<id>). */
+	/** The Walker Mech: climb in, stride into a stone wall and punch through it, spray the minigun, fire the rockets, overheat. */
+	private static void mechCheckScript() {
+		then(5, mc -> {
+			command(mc, "time set noon");
+			command(mc, "gamemode survival @a");
+			command(mc, "execute as @p at @s run tp @s ~ ~ ~ 0 0");
+		});
+		then(200, mc -> {
+			command(mc, "execute as @p at @s run fill ~-4 ~ ~2 ~4 ~6 ~20 minecraft:air");
+			command(mc, "execute as @p at @s run fill ~-3 ~ ~10 ~3 ~4 ~11 minecraft:stone_bricks");
+			command(mc, "execute as @p at @s run setblock ~ ~1 ~10 minecraft:obsidian");
+		});
+		then(20, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var m = dev.rubymod.registry.ModEntities.WALKER_MECH.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			m.snapTo(p.getX(), p.getY(), p.getZ() + 3, 0, 0);
+			p.level().addFreshEntity(m);
+			p.teleportTo(p.level(), p.getX() + 6, p.getY() + 2, p.getZ() + 1, java.util.Set.of(), 50, 15, false);
+		}));
+		then(30, mc -> shot(mc, "mech-1-parked"));
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			for (var m : p.level().getEntitiesOfClass(dev.rubymod.entity.WalkerMechEntity.class, p.getBoundingBox().inflate(12))) {
+				log("mech: rode it: {}", p.startRiding(m));
+			}
+		}));
+		then(5, mc -> {
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+			mc.player.setYRot(0);
+			mc.player.setXRot(10);
+			mc.options.keyUp.setDown(true);
+		});
+		then(30, mc -> shot(mc, "mech-2-walking"));
+		then(90, mc -> {
+			var v = mc.player.getVehicle();
+			log("mech: after walking 6 s: at {}, heat {}", v == null ? "not riding" : v.blockPosition(),
+					v instanceof dev.rubymod.entity.WalkerMechEntity w ? w.heat() : -1);
+			shot(mc, "mech-3-punched");
+			mc.options.keyUp.setDown(false);
+		});
+		then(5, mc -> onServer(mc, server -> {
+			var p = me(server);
+			var level = p.level();
+			int left = 0;
+			boolean obsidian = false;
+			for (var pos : net.minecraft.core.BlockPos.betweenClosed(p.blockPosition().offset(-6, -4, -6), p.blockPosition().offset(6, 4, 12))) {
+				var st = level.getBlockState(pos);
+				left += st.is(net.minecraft.world.level.block.Blocks.STONE_BRICKS) ? 1 : 0;
+				obsidian |= st.is(net.minecraft.world.level.block.Blocks.OBSIDIAN);
+			}
+			log("mech: stone bricks left near it: {} of 70, obsidian still there: {}", left, obsidian);
+		}));
+		then(1, mc -> mc.options.keyAttack.setDown(true));
+		then(24, mc -> {
+			shot(mc, "mech-4-minigun");
+			mc.options.keyAttack.setDown(false);
+		});
+		then(2, mc -> onServer(mc, server -> log("mech: heat after holding the trigger 1.2 s: {}",
+				me(server).getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w ? w.heat() : -1)));
+		then(5, mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new dev.rubymod.net.Payloads.VehicleSmoke()));
+		then(8, mc -> shot(mc, "mech-5-rockets"));
+		then(20, mc -> log("mech: after the salvo: heat {}, pod reload {}",
+				mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w ? w.heat() : -1,
+				mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w2 ? w2.podReload() : -1));
+		then(5, mc -> onServer(mc, server -> {
+			if (me(server).getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w) {
+				w.testHeat(100);
+			}
+		}));
+		then(15, mc -> {
+			log("mech: overheated {}", mc.player.getVehicle() instanceof dev.rubymod.entity.WalkerMechEntity w && w.overheated());
+			shot(mc, "mech-6-overheated");
+		});
+		then(5, mc -> mc.options.keyShift.setDown(true));
+		then(20, mc -> {
+			mc.options.keyShift.setDown(false);
+			log("mech: hopped out: {}", mc.player.getVehicle() == null);
+			command(mc, "execute as @p at @s run tp @s ~-7 ~3 ~-4 -60 20");
+		});
+		then(20, mc -> shot(mc, "mech-7-outside"));
+		then(20, mc -> mc.stop());
+	}
+
 	/** War Machines: build one round the Helm, then battle the bot machines (drive, fire, knock blocks off). */
 	private static void machineCheckScript() {
 		then(5, mc -> command(mc, "time set noon"));
@@ -4131,6 +4214,7 @@ public final class AutoTest {
 			case "events" -> eventsScript();
 			case "building" -> buildingScript();
 			case "machinecheck" -> machineCheckScript();
+			case "mechcheck" -> mechCheckScript();
 			case "gear" -> gearScript();
 			case "impact" -> impactScript();
 			case "follow" -> followScript();
@@ -6616,6 +6700,9 @@ public final class AutoTest {
 			log("ranges: on {}, drawing {}", DefenseRangeView.on(), DefenseRangeView.count());
 			shot(mc, "ranges-2-on");
 		});
+		then(5, mc -> mc.gui.setScreen(new SettingsScreen()));
+		then(20, mc -> shot(mc, "ranges-2b-settings"));
+		then(5, mc -> mc.gui.setScreen(null));
 		then(5, mc -> {
 			mc.player.getAbilities().flying = true;
 			command(mc, "execute as @p at @s run tp @s ~-26 ~22 ~-8 -60 30");

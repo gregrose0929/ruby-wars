@@ -62,8 +62,9 @@ public class HowToCard implements HudElement {
 			key = "aircraft";
 			what = "Flying hints";
 		} else if (mc.player.getVehicle() instanceof dev.rubymod.entity.VehicleEntity v) {
-			key = v.isTank() ? "vehicle:tank" : "vehicle:jeep";
-			what = v.isTank() ? "Tank controls" : "Jeep controls";
+			boolean mech = v instanceof dev.rubymod.entity.WalkerMechEntity;
+			key = mech ? "vehicle:mech" : v.isTank() ? "vehicle:tank" : "vehicle:jeep";
+			what = mech ? "Mech controls" : v.isTank() ? "Tank controls" : "Jeep controls";
 		} else if (available) {
 			boolean on = HelpPrefs.toggle("game:" + title, visible);
 			visible = on;

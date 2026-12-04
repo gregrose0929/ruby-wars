@@ -1149,6 +1149,74 @@ public final class SelfTest {
 		light.discard();
 	}
 
+	/**
+	 * The Walker Mech: its fists break stone but not obsidian (and nothing in an enemy claim in the build phase), heat
+	 * freezes it, its back vents take extra damage, bullets barely scratch it, and its stomp knocks over a zombie.
+	 */
+	private void walkerMechChecks(ServerLevel level, net.minecraft.server.level.ServerPlayer pilot, BlockPos open, BlockPos inClaim) {
+		for (BlockPos p : BlockPos.betweenClosed(open.offset(-4, -1, -4), open.offset(4, 6, 8))) {
+			level.setBlockAndUpdate(p, p.getY() == open.getY() - 1 ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()
+					: net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+		}
+		java.util.function.Supplier<dev.rubymod.entity.WalkerMechEntity> make = () -> {
+			var m = dev.rubymod.registry.ModEntities.WALKER_MECH.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			m.snapTo(open.getX() + 0.5, open.getY(), open.getZ() + 0.5, 0, 0);
+			level.addFreshEntity(m);
+			return m;
+		};
+		var mech = make.get();
+		// A wall in front (it faces +z): stone, with one block of obsidian.
+		for (int x = -1; x <= 1; x++) {
+			for (int y = 0; y <= 4; y++) {
+				level.setBlockAndUpdate(open.offset(x, y, 2), (x == 0 && y == 1 ? net.minecraft.world.level.block.Blocks.OBSIDIAN
+						: net.minecraft.world.level.block.Blocks.STONE_BRICKS).defaultBlockState());
+			}
+		}
+		int broke = mech.punch(level, pilot);
+		check("walker mech: a punch smashes the stone wall in front (" + broke + " blocks) but not the obsidian",
+				broke == 14 && level.getBlockState(open.offset(0, 1, 2)).is(net.minecraft.world.level.block.Blocks.OBSIDIAN));
+		check("walker mech: punching builds heat", mech.heat() >= dev.rubymod.entity.WalkerMechEntity.PUNCH_HEAT);
+		mech.testHeat(100);
+		check("walker mech: full heat overheats it, and it can't fire while it's frozen", mech.overheated() && !mech.fireGun(pilot) && !mech.fireSalvo(pilot));
+		mech.discard();
+
+		var claimMech = dev.rubymod.registry.ModEntities.WALKER_MECH.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		claimMech.snapTo(inClaim.getX() + 0.5, inClaim.getY(), inClaim.getZ() + 0.5, -90, 0);
+		level.addFreshEntity(claimMech);
+		check("walker mech: can't punch into an enemy claim in the build phase", claimMech.punch(level, pilot) == 0);
+		claimMech.discard();
+
+		var antiArmor = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getOrThrow(ModDamage.ANTI_ARMOR);
+		var front = make.get();
+		float full = front.getHealth();
+		front.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, new net.minecraft.world.phys.Vec3(open.getX() + 0.5, open.getY() + 2,
+				open.getZ() + 20.5)), 30.0F);
+		float frontLoss = full - front.getHealth();
+		front.discard();
+		var back = make.get();
+		back.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(antiArmor, new net.minecraft.world.phys.Vec3(open.getX() + 0.5, open.getY() + 2,
+				open.getZ() - 19.5)), 30.0F);
+		float backLoss = full - back.getHealth();
+		back.discard();
+		check("walker mech: a rocket in the back vents hurts more than one in the front (" + frontLoss + " vs " + backLoss + ")",
+				frontLoss > 20 && backLoss > frontLoss * 1.5F);
+		var shot = make.get();
+		shot.hurtServer(level, ModDamage.source(level, ModDamage.BULLET, pilot, pilot), 20.0F);
+		check("walker mech: bullets barely scratch it (" + (full - shot.getHealth()) + " from a 20 hit, vents included)",
+				full - shot.getHealth() <= 20 * 0.1F * dev.rubymod.entity.WalkerMechEntity.VENT_HIT + 0.01F);
+		shot.discard();
+
+		var stomper = make.get();
+		var zombie = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+		zombie.snapTo(open.getX() + 2.2, open.getY(), open.getZ() + 0.5, 0, 0);
+		level.addFreshEntity(zombie);
+		float zombieHealth = zombie.getHealth();
+		int stomped = stomper.stomp(level, pilot);
+		check("walker mech: a footfall stomps a zombie next to it", stomped == 1 && zombie.getHealth() < zombieHealth);
+		zombie.discard();
+		stomper.discard();
+	}
+
 	private void check(String name, boolean ok) {
 		if (ok) {
 			results.add("PASS " + name);
@@ -1263,6 +1331,8 @@ public final class SelfTest {
 			borer.discard();
 			level.setBlockAndUpdate(sensor, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		}
+
+		walkerMechChecks(level, bravo, base.offset(150, 40, 0), base.offset(-9, 1, 0));
 
 		// ----- No random waterfalls in the Ruby Wars world -----
 		{

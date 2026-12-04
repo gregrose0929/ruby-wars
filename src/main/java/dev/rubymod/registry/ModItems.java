@@ -153,6 +153,8 @@ public class ModItems {
 	public static final Item QUAD = register("quad", p -> new VehicleItem(() -> ModEntities.QUAD, p), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 	public static final Item TUNNEL_BORER = register("tunnel_borer", p -> new VehicleItem(() -> ModEntities.TUNNEL_BORER, p),
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+	public static final Item WALKER_MECH = register("walker_mech", p -> new VehicleItem(() -> ModEntities.WALKER_MECH, p),
+			new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	public static final Item FIGHTER_JET = register("fighter_jet", p -> new VehicleItem(() -> ModEntities.FIGHTER_JET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	public static final Item ATTACK_JET = register("attack_jet", p -> new VehicleItem(() -> ModEntities.ATTACK_JET, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	public static final Item ATTACK_HELI = register("attack_heli", p -> new VehicleItem(() -> ModEntities.ATTACK_HELI, p), new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));

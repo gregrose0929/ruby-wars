@@ -161,6 +161,7 @@ public final class Shop {
 			item(ModItems.DIRT_BIKE, 1, 20);
 			item(ModItems.QUAD, 1, 28);
 			item(ModItems.TUNNEL_BORER, 1, 60);
+			item(ModItems.WALKER_MECH, 1, 150);
 			section("On water");
 			item(ModItems.PATROL_BOAT, 1, 25);
 			item(ModItems.GUNBOAT, 1, 70);

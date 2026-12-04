@@ -32,6 +32,9 @@ public class Minimap implements HudElement {
 	private static DynamicTexture texture;
 	private static long lastUpload;
 	public static boolean enabled = true;
+	/** Why it's switched on but not showing (null: it's showing, or switched off), as of the last frame with no menu open. */
+	public static String hiddenBecause;
+	private static String loggedReason = "";
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -52,13 +55,20 @@ public class Minimap implements HudElement {
 		shownWidth = 0;
 		shownBottom = 0;
 		Minecraft mc = Minecraft.getInstance();
-		if (!enabled || mc.player == null || mc.level == null || dev.rubymod.client.GameHud.menuOpen() || Vehicles.inVehicle(mc) && dev.rubymod.client.Targeting.piloting(mc) != null) {
+		if (!enabled || mc.player == null || mc.level == null || dev.rubymod.client.GameHud.menuOpen()) {
+			return;
+		}
+		if (Vehicles.inVehicle(mc) && dev.rubymod.client.Targeting.piloting(mc) != null) {
+			hidden("flying");
 			return;
 		}
 		boolean racing = ClientState.race != null && System.currentTimeMillis() - ClientState.raceAt < 1000;
 		if (!ClientState.inRubyWarsWorld() && !racing) {
-			return; // the map's only for Ruby Wars (and the Sky Race)
+			// The map's only for Ruby Wars (and the Sky Race).
+			hidden(mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD ? "away" : "in a game");
+			return;
 		}
+		hidden(null);
 		SIZE = dev.rubymod.client.ClientSettings.bigMinimap ? 112 : 80;
 		int w = dev.rubymod.client.HudScale.width(g);
 		int x0 = w - SIZE - 4;
@@ -148,6 +158,17 @@ public class Minimap implements HudElement {
 		shownBottom = y0 + SIZE + 14;
 		g.centeredText(font, coords, x0 + SIZE + 2 - cw / 2, y0 + SIZE + 4, 0xFFDDE6EE);
 		g.text(font, "N", x0 + SIZE / 2 - 2, y0 + 1, 0xFFFF6060, true);
+	}
+
+	/** Note why it isn't showing (in the Settings screen, and once in the log). */
+	private static void hidden(String reason) {
+		hiddenBecause = reason;
+		String key = reason == null ? "" : reason;
+		if (!key.equals(loggedReason)) {
+			loggedReason = key;
+			RubyMod.LOGGER.info("[minimap] {}", reason == null ? "showing" : "on but hidden: " + reason
+					+ " (dimension " + Minecraft.getInstance().level.dimension().identifier() + ", hud " + (ClientState.hud == null ? "none yet" : ClientState.hud.flags()) + ")");
+		}
 	}
 
 	private static void dot(GuiGraphicsExtractor g, int x, int y, int color) {

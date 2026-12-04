@@ -130,6 +130,10 @@ villages, rivers to the sea, and ruins to explore.
   Section, or repair your base where it was copied),
   the Builder's Wand and the Excavator, and the **Tunnel Borer** for digging under an
   enemy base.
+- The **Walker Mech** (Armory, or an Assembler: 16 iron blocks and 4 ruby blocks): a
+  five-block-tall walker with a minigun and a rocket pod that steps over low walls, stomps
+  enemies and punches through walls (not obsidian). Firing and punching build heat; at
+  full heat it freezes for five seconds. Rockets and hits on its back vents hurt it most.
 
 ### Making rubies (industry)
 

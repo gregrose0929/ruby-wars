@@ -128,6 +128,8 @@ public final class ArmoryGuide {
 		add("quad", "A quick two-seat four-wheeler, faster than the jeep. Bullets hurt it more.", "paint_kit");
 		add("tunnel_borer", "A slow digging machine: hold W and its drill grinds out a tunnel 3 blocks wide and 3 high (harder rock takes longer). Dig under an enemy base (their Seismic Sensor can hear it).",
 				"seismic_sensor");
+		add("walker_mech", "A two-legged war machine five blocks tall. W and S walk, A and D turn (slowly). Click sprays the minigun, Space fires four rockets. It steps over low walls, stomps enemies by its feet, and punches through walls it walks into (not obsidian). Everything builds heat: at full heat it freezes for five seconds. Weak spots: rockets, the glowing vents on its back, and deep water. Also built in an Assembler (16 iron blocks, 4 ruby blocks).",
+				"tank", "assembler");
 		add("patrol_boat", "A fast four-seat boat for rivers and the coast. Right-click water to put it in.", "paint_kit");
 		add("gunboat", "A boat with a deck gun its driver aims and fires (left-click). Right-click water to put it in.", "paint_kit");
 		add("landing_craft", "Carries six players and a jeep, quad or bike. Space lowers its ramp: lower it on a beach and the vehicle drives off.",

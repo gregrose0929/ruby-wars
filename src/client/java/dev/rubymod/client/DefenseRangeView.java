@@ -54,6 +54,89 @@ public final class DefenseRangeView {
 		ClientPlayNetworking.send(new MorePayloads.RangeView(on));
 	}
 
+	/** What each colour means, in the order the legend lists them. */
+	private static final int[] KINDS = {DefenseCoverage.SHIELD, DefenseCoverage.AIR, DefenseCoverage.GROUND, DefenseCoverage.SENSOR};
+	private static final String[] NAMES = {"Shield bubble", "Air defense", "Turrets", "Sensors"};
+	private static final String[] MEANS = {"stops rockets, shells and bombs", "shoots down aircraft", "hit enemies on the ground",
+			"warn you when someone's coming"};
+	/** The shape each is drawn as (0 bubble, 1 dome, 2 ring). */
+	private static final int[] SHAPES = {0, 1, 2, 2};
+
+	/**
+	 * The legend: while ranges are showing, a panel under the minimap says what each colour is and how many of each
+	 * you've got (and that O hides them). With the view on but nothing to show, it says so.
+	 */
+	public static final class Legend implements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement {
+		@Override
+		public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker delta) {
+			Minecraft mc = Minecraft.getInstance();
+			List<MorePayloads.DefenseRange> list = ranges;
+			if (mc.player == null || (list.isEmpty() && !on) || GameHud.menuOpen()) {
+				return;
+			}
+			int[] counts = new int[KINDS.length];
+			for (MorePayloads.DefenseRange r : list) {
+				int rgb = r.color() & 0xFFFFFF;
+				for (int i = 0; i < KINDS.length; i++) {
+					if (KINDS[i] == rgb) {
+						counts[i]++;
+					}
+				}
+			}
+			HudScale.push(g);
+			try {
+				var font = mc.font;
+				int w = HudScale.width(g);
+				int pw = 172;
+				int lines = 0;
+				for (int c : counts) {
+					lines += c > 0 ? 1 : 0;
+				}
+				int ph = 16 + (lines == 0 ? 12 : lines * 22) + 12;
+				int x = w - pw - 4;
+				int y = (dev.rubymod.client.map.Minimap.shownBottom > 0 ? dev.rubymod.client.map.Minimap.shownBottom : 0) + 6;
+				dev.rubymod.client.ui.Ui.panel(g, x, y, pw, ph);
+				dev.rubymod.client.ui.Ui.text(g, "Defense ranges", x + 7, y + 6, dev.rubymod.client.ui.Ui.GOLD);
+				int ly = y + 20;
+				if (lines == 0) {
+					dev.rubymod.client.ui.Ui.text(g, "No defenses in your base to show", x + 7, ly, pw - 14, dev.rubymod.client.ui.Ui.MUTED);
+					ly += 12;
+				}
+				for (int i = 0; i < KINDS.length; i++) {
+					if (counts[i] == 0) {
+						continue;
+					}
+					int col = 0xFF000000 | KINDS[i];
+					swatch(g, x + 7, ly + 1, SHAPES[i], col);
+					dev.rubymod.client.ui.Ui.text(g, NAMES[i] + (counts[i] > 1 ? " x" + counts[i] : ""), x + 24, ly, col);
+					dev.rubymod.client.ui.Ui.text(g, MEANS[i], x + 24, ly + 10, pw - 30, dev.rubymod.client.ui.Ui.TEXT);
+					ly += 22;
+				}
+				dev.rubymod.client.ui.Ui.text(g, "Only you see these. O hides them.", x + 7, ly, pw - 14, dev.rubymod.client.ui.Ui.MUTED);
+			} finally {
+				HudScale.pop(g);
+			}
+		}
+
+		/** A little picture of the shape: a filled bubble, a wire dome, or a ring. */
+		private static void swatch(net.minecraft.client.gui.GuiGraphicsExtractor g, int x, int y, int shape, int col) {
+			int faint = (col & 0xFFFFFF) | 0x50 << 24;
+			if (shape == 0) {
+				g.fill(x + 2, y, x + 10, y + 12, faint);
+				g.fill(x, y + 2, x + 12, y + 10, faint);
+				g.outline(x, y, 12, 12, col);
+			} else if (shape == 1) {
+				g.outline(x, y + 2, 12, 10, col);
+				g.fill(x + 5, y + 2, x + 7, y + 12, col);
+				g.fill(x, y + 6, x + 12, y + 7, col);
+				g.fill(x + 2, y, x + 10, y + 2, col);
+			} else {
+				g.outline(x, y + 3, 12, 7, col);
+				g.fill(x + 1, y + 4, x + 11, y + 9, faint);
+			}
+		}
+	}
+
 	public static void render(LevelRenderContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		List<MorePayloads.DefenseRange> list = ranges;

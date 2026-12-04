@@ -41,10 +41,14 @@ public class SettingsScreen extends Screen {
 		rows.add(new Row("HUD size", "How big the Ruby Wars HUD is: small (a step smaller than Minecraft's GUI scale) or the same as the GUI",
 				() -> "small".equals(ClientSettings.hudSize) ? "Small" : "Normal",
 				() -> ClientSettings.hudSize = "small".equals(ClientSettings.hudSize) ? "normal" : "small"));
-		rows.add(new Row("Minimap", "The map in the top right (U turns it on and off too)", () -> onOff(dev.rubymod.client.map.Minimap.enabled),
+		rows.add(new Row("Minimap", "The map in the top right (U turns it on and off too)",
+				() -> dev.rubymod.client.map.Minimap.enabled && dev.rubymod.client.map.Minimap.hiddenBecause != null
+						? "Hidden: " + dev.rubymod.client.map.Minimap.hiddenBecause : onOff(dev.rubymod.client.map.Minimap.enabled),
 				() -> dev.rubymod.client.map.Minimap.enabled = !dev.rubymod.client.map.Minimap.enabled));
 		rows.add(new Row("Minimap size", "Normal or big", () -> ClientSettings.bigMinimap ? "Big" : "Normal",
 				() -> ClientSettings.bigMinimap = !ClientSettings.bigMinimap));
+		rows.add(new Row("Range view", "Your base's defense ranges drawn round them, with a legend (O turns it on and off too)",
+				() -> onOff(DefenseRangeView.on()), DefenseRangeView::toggle));
 		rows.add(new Row("Heart panel", "Your Heart's health, top left", () -> onOff(ClientSettings.heartPanel),
 				() -> ClientSettings.heartPanel = !ClientSettings.heartPanel));
 		rows.add(new Row("Bank & power panel", "Your rubies and your power grid, top left", () -> onOff(ClientSettings.bankPanel),
@@ -76,7 +80,9 @@ public class SettingsScreen extends Screen {
 		super.extractRenderState(g, mouseX, mouseY, partial);
 		Ui.dim(g, width, height, Ui.ease(opened, 180));
 		int w = Math.min(300, width - 24);
-		int rowH = 20;
+		// Rows squeeze together a little on small screens so they all fit.
+		int rowH = Math.max(13, Math.min(20, (height - 66) / rows.size()));
+		int bh = Math.min(15, rowH - 1);
 		int h = 34 + rows.size() * rowH + 22;
 		int x = (width - w) / 2;
 		int y = Ui.centre(height, h);
@@ -93,8 +99,8 @@ public class SettingsScreen extends Screen {
 			g.text(font, r.label(), x + 12, ry + 3, Ui.DIM, false);
 			int bw = 92;
 			int bx = x + w - bw - 10;
-			boxes.add(new int[] {bx, ry - 1, bw, 15});
-			Ui.button(g, r.value().get(), bx, ry - 1, bw, 15, mouseX, mouseY, Ui.RUBY, true);
+			boxes.add(new int[] {bx, ry - 1, bw, bh});
+			Ui.button(g, r.value().get(), bx, ry - 1, bw, bh, mouseX, mouseY, Ui.RUBY, true);
 			if (Ui.inside(mouseX, mouseY, x + 6, ry - 2, w - bw - 24, rowH - 2)) {
 				tip = List.of(r.label(), r.about());
 			}

@@ -36,7 +36,9 @@ public final class EngineSounds {
 			return;
 		}
 		for (Entity e : mc.level.entitiesForRendering()) {
-			if (!(e instanceof VehicleEntity || e instanceof AircraftEntity) || PLAYING.containsKey(e.getId()) || !running(e)
+			// (The Walker Mech has no engine hum: its footsteps are its sound.)
+			if (!(e instanceof VehicleEntity || e instanceof AircraftEntity) || e instanceof dev.rubymod.entity.WalkerMechEntity
+					|| PLAYING.containsKey(e.getId()) || !running(e)
 					|| e.distanceToSqr(mc.player) > 160 * 160) {
 				continue;
 			}

@@ -59,8 +59,9 @@ public final class Trigger {
 		// Space drops flares in jets (in the helicopter it climbs; X drops flares in any aircraft).
 		if (jumping && !wasJumping && Targeting.piloting(mc) != null && !Targeting.piloting(mc).kind().rotorcraft()) {
 			ClientPlayNetworking.send(new Payloads.AircraftFlares());
-		} else if (jumping && !wasJumping && mc.player.getVehicle() instanceof VehicleEntity tank && tank.isTank()
-				&& tank.getControllingPassenger() == mc.player) {
+		} else if (jumping && !wasJumping && mc.player.getVehicle() instanceof VehicleEntity tank
+				&& (tank.isTank() || tank instanceof dev.rubymod.entity.WalkerMechEntity) && tank.getControllingPassenger() == mc.player) {
+			// The tank pops smoke; the Walker Mech fires its rocket salvo.
 			ClientPlayNetworking.send(new Payloads.VehicleSmoke());
 		}
 		boolean sneaking = mc.player != null && mc.gui.screen() == null && mc.options.keyShift.isDown();

@@ -332,6 +332,7 @@ public class RubyModClient implements ClientModInitializer {
 			}
 		});
 		HudElementRegistry.addLast(RubyMod.id("minimap"), new dev.rubymod.client.map.Minimap());
+		HudElementRegistry.addLast(RubyMod.id("range_legend"), new DefenseRangeView.Legend());
 		HudElementRegistry.addLast(RubyMod.id("look"), new dev.rubymod.client.map.LookPanel());
 		HudElementRegistry.addLast(RubyMod.id("travel_fade"), new TravelFade());
 		HudElementRegistry.addLast(RubyMod.id("pilot_hud"), new PilotHud());
@@ -390,6 +391,7 @@ public class RubyModClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.RECON_DRONE, DroneRenderer::new);
 		EntityRendererRegistry.register(ModEntities.SCOUT_DRONE, ctx -> new DroneRenderer(ctx, 0.6F));
 		EntityRendererRegistry.register(ModEntities.TUNNEL_BORER, BorerRenderer::new);
+		EntityRendererRegistry.register(ModEntities.WALKER_MECH, WalkerMechRenderer::new);
 		EntityRendererRegistry.register(ModEntities.DIRT_BIKE, LightVehicleRenderer::new);
 		EntityRendererRegistry.register(ModEntities.PATROL_BOAT, BoatRenderer::new);
 		EntityRendererRegistry.register(ModEntities.GUNBOAT, BoatRenderer::new);

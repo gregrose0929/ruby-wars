@@ -57,6 +57,10 @@ public class VehicleHud implements HudElement {
 		dev.rubymod.client.ui.Ui.text(g, vehicle.vehicleName() + " armor", x0, y0 - 11, barW, dev.rubymod.client.ui.Ui.TEXT);
 		dev.rubymod.client.ui.Ui.bar(g, x0, y0, barW, 7, health, col);
 
+		if (vehicle instanceof dev.rubymod.entity.WalkerMechEntity mech && driver) {
+			drawMech(g, font, mech, w, x0, y0, barW);
+			return;
+		}
 		if (!vehicle.isTank() || !driver) {
 			return;
 		}
@@ -97,6 +101,40 @@ public class VehicleHud implements HudElement {
 		if (zoomed(mc)) {
 			drawSight(g, font, w, h, reload == 0);
 		}
+	}
+
+	/** The Walker Mech's heat gauge and rocket pod, beside the armor bar, and its controls above. */
+	private void drawMech(GuiGraphicsExtractor g, Font font, dev.rubymod.entity.WalkerMechEntity mech, int w, int x0, int y0, int barW) {
+		int rx = w / 2 + barW / 2 + 10;
+		dev.rubymod.client.ui.Ui.panel(g, rx - 2, y0 - 16, 84, 28);
+		float heat = mech.heat() / dev.rubymod.entity.WalkerMechEntity.MAX_HEAT;
+		if (mech.overheated()) {
+			boolean flash = (System.currentTimeMillis() / 250) % 2 == 0;
+			dev.rubymod.client.ui.Ui.text(g, "OVERHEATED", rx + 4, y0 - 11, flash ? dev.rubymod.client.ui.Ui.RED : dev.rubymod.client.ui.Ui.AMBER);
+			dev.rubymod.client.ui.Ui.bar(g, rx + 4, y0, 72, 7, mech.coolingLeft() / (float) dev.rubymod.entity.WalkerMechEntity.OVERHEAT_TICKS,
+					dev.rubymod.client.ui.Ui.RED);
+		} else {
+			int col = heat > 0.75F ? dev.rubymod.client.ui.Ui.RED : heat > 0.5F ? dev.rubymod.client.ui.Ui.AMBER : dev.rubymod.client.ui.Ui.GREEN;
+			dev.rubymod.client.ui.Ui.text(g, "Heat", rx + 4, y0 - 11, col);
+			dev.rubymod.client.ui.Ui.bar(g, rx + 4, y0, 72, 7, heat, col);
+		}
+		int lx = x0 - 96;
+		dev.rubymod.client.ui.Ui.panel(g, lx - 2, y0 - 16, 84, 28);
+		int pod = mech.podReload();
+		if (pod > 0) {
+			dev.rubymod.client.ui.Ui.text(g, "Rockets loading", lx + 4, y0 - 11, dev.rubymod.client.ui.Ui.AMBER);
+			dev.rubymod.client.ui.Ui.bar(g, lx + 4, y0, 72, 7, 1.0F - pod / (float) dev.rubymod.entity.WalkerMechEntity.POD_RELOAD_TICKS,
+					dev.rubymod.client.ui.Ui.AMBER);
+		} else {
+			dev.rubymod.client.ui.Ui.text(g, "Rockets ready", lx + 4, y0 - 11, dev.rubymod.client.ui.Ui.GREEN);
+			dev.rubymod.client.ui.Ui.bar(g, lx + 4, y0, 72, 7, 1, dev.rubymod.client.ui.Ui.GREEN);
+		}
+		String hint = VehicleHelp.show("vehicle:mech", mech.getId())
+				? "Click: minigun. Space: rockets. Walk into walls to punch. Heat builds: full heat freezes you. N: hide"
+				: mech.overheated() ? "Overheated! Crouch to jump out" : "Click: minigun. Space: rockets";
+		int hw = font.width(hint) + 14;
+		dev.rubymod.client.ui.Ui.panel(g, w / 2 - hw / 2, y0 - 38, hw, 18);
+		dev.rubymod.client.ui.Ui.text(g, hint, w / 2 - hw / 2 + 7, y0 - 33, dev.rubymod.client.ui.Ui.MUTED);
 	}
 
 	/** Gunner's sight: a chevron with range stadia below it. */
