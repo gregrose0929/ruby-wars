@@ -442,6 +442,26 @@ public abstract class PartyGame {
 		return phase != Phase.IDLE;
 	}
 
+	/** A round is being played right now (not the lobby before it, or the results after). */
+	public boolean inRound() {
+		return phase == Phase.PLAYING;
+	}
+
+	/** In a team round: everyone else on this player's team (empty in a free for all, or if they're watching). */
+	public java.util.List<UUID> teammates(Player player) {
+		java.util.List<UUID> out = new java.util.ArrayList<>();
+		Part me = players.get(player.getUUID());
+		if (me == null || me.watching || !teamsNow()) {
+			return out;
+		}
+		for (var e : players.entrySet()) {
+			if (!e.getKey().equals(player.getUUID()) && !e.getValue().watching && e.getValue().team == me.team) {
+				out.add(e.getKey());
+			}
+		}
+		return out;
+	}
+
 	public String status() {
 		return switch (phase) {
 			case IDLE -> "Nobody yet";

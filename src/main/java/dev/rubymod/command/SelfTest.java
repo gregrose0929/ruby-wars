@@ -3039,6 +3039,25 @@ public final class SelfTest {
 			check("events: the shrine's banner shows who's held it longest (" + board + ")", board.contains("0:11"));
 			check("events: whoever held the shrine longest gets 15 more when it ends (+" + (bank3 - bank2) + ")", bank3 - bank2 == 15
 					&& dev.rubymod.game.WorldEvents.kind() == null && !level.getBlockState(shrine.below()).is(Blocks.BEACON));
+			// Name tags: off in the Ruby Wars world while a season's on, back on in the hub; the competitive games are real ones.
+			{
+				var phase = SeasonData.get().phase;
+				boolean season = phase != dev.rubymod.game.Phase.LOBBY && phase != dev.rubymod.game.Phase.ENDED;
+				check("name tags: hidden in the Ruby Wars world while a season's on (" + phase + ")", dev.rubymod.game.NameTags.hidden(alpha) == season);
+				ServerLevel hubLevel = server.getLevel(dev.rubymod.game.Hub.HUB);
+				if (hubLevel != null) {
+					var back = alpha.position();
+					var from = (ServerLevel) alpha.level();
+					alpha.teleportTo(hubLevel, 0.5, 120, 0.5, java.util.Set.of(), 0, 0, true);
+					check("name tags: shown in the hub", !dev.rubymod.game.NameTags.hidden(alpha));
+					alpha.teleportTo(from, back.x, back.y, back.z, java.util.Set.of(), 0, 0, true);
+				}
+				boolean real = true;
+				for (String id : dev.rubymod.game.NameTags.COMPETITIVE) {
+					real &= dev.rubymod.game.party.PartyGames.byId(id) != null;
+				}
+				check("name tags: every competitive party game on the list is a real game", real);
+			}
 			// Stone Titan: rises where it was told, has a weak spot, keeps clear of bases, leaves anyone in a base alone, and
 			// shares its rubies out by the damage each did.
 			{

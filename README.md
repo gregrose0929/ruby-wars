@@ -236,6 +236,11 @@ Defense, Support). Upgrades come from doing things, never from how long you play
 | **War Machines** | `/play machines` | Build your own war machine in 4 minutes (engines, cannons, rocket pods, armor), then battle it out. Hits knock blocks off; the last machine running wins. Bots join if you're on your own. |
 | **Ruby Rush** | `/play rush` | A quick battle royale on a small island. |
 
+**Name tags** come off over other players' heads wherever it's a fight: in Ruby Wars while a
+season's on, in duels, and during a round of Gun Game, Tank Battle, Air Battle, Capture the Flag,
+King of the Hill, Infection, Ruby Rush, War Machines and Hide & Seek. Teammates still see each
+other's names. They stay up in the hub, the co-op modes and the friendly party games.
+
 **Duels:** `/duel guns|vehicles|planes <player>` (or `/duel guns bot`) starts a 1v1 in its own
 arena to try weapons without touching the season. Press **I** for your profile: stats from
 every mode and cosmetics you earn by playing: armor looks, trails, kill effects, truck paint,

@@ -4303,6 +4303,7 @@ public final class AutoTest {
 			case "mechcheck" -> mechCheckScript();
 			case "mechpilot" -> mechPilotScript();
 			case "mechlook" -> mechLookScript();
+			case "nametags" -> nameTagScript();
 			case "subcheck" -> subCheckScript();
 			case "titancheck" -> titanCheckScript();
 			case "gear" -> gearScript();
@@ -10181,6 +10182,19 @@ public final class AutoTest {
 		then(10, mc -> clickBlock(mc, heartAt.offset(2, 0, -12)));
 		then(25, mc -> shot(mc, "build-constructor-repair"));
 		then(5, mc -> mc.player.closeContainer());
+	}
+
+	/** Name tags: the server tells the game to hide other players' names in a season, and to show them in the hub. */
+	private static void nameTagScript() {
+		then(5, mc -> log("nametags: before the season, hidden {}", dev.rubymod.game.NameTags.clientHidden));
+		then(5, mc -> {
+			command(mc, "rubywars reset confirm");
+			command(mc, "rubywars start");
+		});
+		then(80, mc -> log("nametags: in a season, hidden {}", dev.rubymod.game.NameTags.clientHidden));
+		then(5, mc -> onServer(mc, server -> log("nametags: going to the hub: {}", dev.rubymod.game.Hub.go(me(server), "hub"))));
+		then(300, mc -> log("nametags: in the hub ({}), hidden {}", mc.level.dimension().identifier(), dev.rubymod.game.NameTags.clientHidden));
+		then(10, mc -> mc.stop());
 	}
 
 	/** The Walker Mech from outside: front, three-quarter and side views, parked and mid-stride. */

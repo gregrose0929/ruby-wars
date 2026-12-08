@@ -43,6 +43,15 @@ public abstract class AvatarRendererMixin {
 		}
 	}
 
+	/** No name tags over other players in a fight (Ruby Wars, duels, the competitive party games), except teammates'. */
+	@Inject(method = "shouldShowName(Lnet/minecraft/world/entity/Avatar;D)Z", at = @At("RETURN"), cancellable = true)
+	private void rubymod$hideNames(Avatar entity, double distanceToCameraSq, CallbackInfoReturnable<Boolean> cir) {
+		if (cir.getReturnValueZ() && entity instanceof net.minecraft.world.entity.player.Player other
+				&& other != net.minecraft.client.Minecraft.getInstance().player && dev.rubymod.game.NameTags.hides(other)) {
+			cir.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "getArmPose(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/client/model/HumanoidModel$ArmPose;",
 			at = @At("HEAD"), cancellable = true)
 	private static void rubymod$aimGuns(Avatar avatar, ItemStack item, InteractionHand hand, CallbackInfoReturnable<HumanoidModel.ArmPose> cir) {

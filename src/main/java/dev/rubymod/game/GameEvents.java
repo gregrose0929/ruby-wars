@@ -236,6 +236,7 @@ public final class GameEvents {
 			VersionCheck.tick(server);
 			if (server.getTickCount() % 10 == 0) {
 				DefenseCoverage.tick(server, server.getTickCount() % 20 == 0);
+				NameTags.tick(server);
 			}
 			if (server.getTickCount() % 20 == 0) {
 				SeasonTicker.tickSecond(server);

@@ -351,6 +351,10 @@ public class RubyModClient implements ClientModInitializer {
 		RubyToast.register();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.VeteranSync.TYPE,
 				(p, c) -> dev.rubymod.game.Veterans.receive(p.lines()));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(dev.rubymod.net.MorePayloads.NameTags.TYPE,
+				(p, c) -> dev.rubymod.game.NameTags.receive(p.hidden(), p.shown()));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+				(handler, client) -> dev.rubymod.game.NameTags.receive(false, java.util.List.of()));
 		// In a vehicle the vehicle HUD replaces the hotbar, hearts, hunger, armor, air and XP.
 		for (var element : java.util.List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR, VanillaHudElements.FOOD_BAR,
 				VanillaHudElements.ARMOR_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.EXPERIENCE_LEVEL, VanillaHudElements.INFO_BAR,

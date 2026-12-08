@@ -786,9 +786,24 @@ public final class MorePayloads {
 		}
 	}
 
+	/** Server to client: other players' name tags are hidden here (a fight), except for these (teammates). See NameTags. */
+	public record NameTags(boolean hidden, List<String> shown) implements CustomPacketPayload {
+		public static final Type<NameTags> TYPE = new Type<>(RubyMod.id("name_tags"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, NameTags> CODEC = StreamCodec.composite(
+				ByteBufCodecs.BOOL, NameTags::hidden,
+				ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), NameTags::shown,
+				NameTags::new);
+
+		@Override
+		public Type<NameTags> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Note.TYPE, Note.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(VeteranSync.TYPE, VeteranSync.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(NameTags.TYPE, NameTags.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SeasonRecap.TYPE, SeasonRecap.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ChoicesState.TYPE, ChoicesState.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TravelAsk.TYPE, TravelAsk.CODEC);
